@@ -10,6 +10,34 @@ import {
 } from 'firebase/firestore';
 import staticData from '../data/lessons.json';
 import { seedFirestoreIfEmpty } from './seedService';
+import {
+  kikuyuAlphabetLesson,
+  kikuyuAlphabetContent,
+  kikuyuAlphabetQuiz,
+} from '../data/kikuyuAlphabet';
+
+const sharedLessons = (staticData.lessons as Lesson[]).sort((a, b) => a.orderIndex - b.orderIndex);
+const sharedContent = staticData.lessonContent as LessonContent[];
+const sharedQuiz = (staticData.quizQuestions || []) as QuizQuestion[];
+
+const allLessons = [...sharedLessons, kikuyuAlphabetLesson].sort((a, b) => a.orderIndex - b.orderIndex);
+const allContent = [...sharedContent, ...kikuyuAlphabetContent] as LessonContent[];
+const allQuiz = [...sharedQuiz, ...kikuyuAlphabetQuiz] as QuizQuestion[];
+
+const languageLessons: Record<string, Lesson[]> = {};
+for (const lesson of allLessons) {
+  const langId = (lesson as Lesson & { languageId?: string }).languageId;
+  if (langId) {
+    if (!languageLessons[langId]) languageLessons[langId] = [];
+    languageLessons[langId].push(lesson);
+  } else {
+    for (const id of ['kalenjin', 'kikuyu', 'luo', 'kamba', 'luhya', 'gusii', 'somali']) {
+      if (!languageLessons[id]) languageLessons[id] = [];
+      languageLessons[id].push(lesson);
+    }
+  }
+}
+Object.values(languageLessons).forEach((list) => list.sort((a, b) => a.orderIndex - b.orderIndex));
 
 export interface Language {
   id: string;
@@ -23,6 +51,7 @@ export interface Lesson {
   title: string;
   description: string;
   orderIndex: number;
+  languageId?: string;
 }
 
 export interface LessonContent {
@@ -77,6 +106,13 @@ function ensureSeeded(): Promise<void> {
   return seedPromise;
 }
 
+function filterLessonsByLanguage(lessons: Lesson[], languageId?: string): Lesson[] {
+  if (!languageId) return lessons.sort((a, b) => a.orderIndex - b.orderIndex);
+  return lessons
+    .filter((l) => !l.languageId || l.languageId === languageId)
+    .sort((a, b) => a.orderIndex - b.orderIndex);
+}
+
 export const getLanguages = async (): Promise<Language[]> => {
   await ensureSeeded();
   try {
@@ -90,18 +126,19 @@ export const getLanguages = async (): Promise<Language[]> => {
   return staticData.languages as Language[];
 };
 
-export const getLessons = async (): Promise<Lesson[]> => {
+export const getLessons = async (languageId?: string): Promise<Lesson[]> => {
   await ensureSeeded();
   try {
     const q = query(collection(db, 'lessons'), orderBy('orderIndex', 'asc'));
     const snapshot = await getDocs(q);
     if (!snapshot.empty) {
-      return snapshot.docs.map((d) => ({ id: d.id, ...d.data() })) as Lesson[];
+      const all = snapshot.docs.map((d) => ({ id: d.id, ...d.data() })) as Lesson[];
+      return filterLessonsByLanguage(all, languageId);
     }
   } catch (error) {
     console.error('Error fetching lessons from Firestore:', error);
   }
-  return (staticData.lessons as Lesson[]).sort((a, b) => a.orderIndex - b.orderIndex);
+  return filterLessonsByLanguage(allLessons, languageId);
 };
 
 export const getLessonContent = async (lessonId: string): Promise<LessonContent[]> => {
@@ -119,7 +156,7 @@ export const getLessonContent = async (lessonId: string): Promise<LessonContent[
   } catch (error) {
     console.error('Error fetching lesson content from Firestore:', error);
   }
-  return (staticData.lessonContent as LessonContent[])
+  return allContent
     .filter((c) => c.lessonId === lessonId)
     .sort((a, b) => a.orderIndex - b.orderIndex);
 };
@@ -200,7 +237,7 @@ export const getQuizQuestions = async (lessonId: string): Promise<QuizQuestion[]
   } catch (error) {
     console.error('Error fetching quiz questions from Firestore:', error);
   }
-  return (staticData.quizQuestions as QuizQuestion[])
+  return allQuiz
     .filter((q) => q.lessonId === lessonId)
     .sort((a, b) => a.orderIndex - b.orderIndex);
 };

@@ -6,10 +6,15 @@ import {
   doc,
 } from 'firebase/firestore';
 import staticData from '../data/lessons.json';
+import {
+  kikuyuAlphabetLesson,
+  kikuyuAlphabetContent,
+  kikuyuAlphabetQuiz,
+} from '../data/kikuyuAlphabet';
 
 const SEED_FLAG_KEY = 'lugha47_seeded';
 const SEED_VERSION_KEY = 'lugha47_seed_version';
-const CURRENT_SEED_VERSION = '7';
+const CURRENT_SEED_VERSION = '8';
 
 export async function seedFirestoreIfEmpty(): Promise<void> {
   if (sessionStorage.getItem(SEED_FLAG_KEY) && sessionStorage.getItem(SEED_VERSION_KEY) === CURRENT_SEED_VERSION) {
@@ -24,11 +29,14 @@ export async function seedFirestoreIfEmpty(): Promise<void> {
       console.log(isNewSeed ? 'Re-syncing Firestore with updated data...' : 'Firestore is empty — seeding from static data...');
 
       const collections = ['languages', 'lessons', 'lessonContent', 'quizQuestions'] as const;
+      const mergedLessons = [...(staticData.lessons as any[]), kikuyuAlphabetLesson];
+      const mergedContent = [...(staticData.lessonContent as any[]), ...kikuyuAlphabetContent];
+      const mergedQuiz = [...((staticData.quizQuestions || []) as any[]), ...kikuyuAlphabetQuiz];
       const validIds: Record<string, Set<string>> = {
         languages: new Set(staticData.languages.map((l) => l.id)),
-        lessons: new Set(staticData.lessons.map((l) => l.id)),
-        lessonContent: new Set(staticData.lessonContent.map((c) => c.id)),
-        quizQuestions: new Set((staticData.quizQuestions || []).map((q) => q.id)),
+        lessons: new Set(mergedLessons.map((l) => l.id)),
+        lessonContent: new Set(mergedContent.map((c) => c.id)),
+        quizQuestions: new Set(mergedQuiz.map((q) => q.id)),
       };
 
       // Delete stale items that no longer exist in the static data
@@ -50,9 +58,9 @@ export async function seedFirestoreIfEmpty(): Promise<void> {
       // Write in batches of 450 (Firestore batch limit is 500)
       const allItems = [
         ...staticData.languages.map((lang) => ({ ref: doc(db, 'languages', lang.id), data: lang })),
-        ...staticData.lessons.map((lesson) => ({ ref: doc(db, 'lessons', lesson.id), data: lesson })),
-        ...staticData.lessonContent.map((content) => ({ ref: doc(db, 'lessonContent', content.id), data: content })),
-        ...staticData.quizQuestions.map((question) => ({ ref: doc(db, 'quizQuestions', question.id), data: question })),
+        ...mergedLessons.map((lesson) => ({ ref: doc(db, 'lessons', lesson.id), data: lesson })),
+        ...mergedContent.map((content) => ({ ref: doc(db, 'lessonContent', content.id), data: content })),
+        ...mergedQuiz.map((question) => ({ ref: doc(db, 'quizQuestions', question.id), data: question })),
       ];
 
       for (let i = 0; i < allItems.length; i += 450) {

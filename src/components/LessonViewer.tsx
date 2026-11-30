@@ -41,7 +41,7 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
   useEffect(() => {
     const loadLessons = async () => {
       try {
-        const lessonsData = await getLessons();
+        const lessonsData = await getLessons(languageId);
         const lessonsWithContent = await Promise.all(
           lessonsData.map(async (lesson) => {
             const content = await getLessonContent(lesson.id);
@@ -67,7 +67,7 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
       }
     };
     loadLessons();
-  }, [user]);
+  }, [user, languageId]);
 
   if (loading) {
     return (
@@ -256,7 +256,7 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
                         {currentTurn.english}
                       </p>
                       <p className={`text-sm ${isLeftTurn ? 'text-ink-400' : 'text-white/80'}`}>
-                        {currentTurn.kalenjin}
+                        {getLanguageWord(currentTurn)}
                       </p>
                     </div>
                     {!isLeftTurn && (
@@ -301,7 +301,7 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
                 Translation Table
               </h3>
               <p className="text-sm text-ink-500 mb-4">
-                Key Kalenjin phrases from the greeting sequence and their English meanings.
+                Key {getLanguageName(languageId)} phrases from the greeting sequence and their English meanings.
               </p>
               <div className="card overflow-hidden">
                 <div className="overflow-x-auto">
@@ -309,7 +309,7 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
                     <thead>
                       <tr className="bg-forest-50 text-forest-800">
                         <th className="px-4 py-3 text-xs font-bold uppercase tracking-wider w-12">#</th>
-                        <th className="px-4 py-3 text-xs font-bold uppercase tracking-wider">Kalenjin</th>
+                        <th className="px-4 py-3 text-xs font-bold uppercase tracking-wider">{getLanguageName(languageId)}</th>
                         <th className="px-4 py-3 text-xs font-bold uppercase tracking-wider">English</th>
                       </tr>
                     </thead>
@@ -320,7 +320,7 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
                           className={idx % 2 === 0 ? 'bg-white' : 'bg-gray-50/60'}
                         >
                           <td className="px-4 py-3 text-sm font-bold text-ink-400">{idx + 1}</td>
-                          <td className="px-4 py-3 text-base font-bold text-ink-900">{row.kalenjin}</td>
+                          <td className="px-4 py-3 text-base font-bold text-ink-900">{getLanguageWord(row)}</td>
                           <td className="px-4 py-3 text-base text-ink-700">{row.english}</td>
                         </tr>
                       ))}
