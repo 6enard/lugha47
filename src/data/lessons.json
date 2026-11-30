@@ -65,7 +65,7 @@
   ],
   "lessonContent": [
     {
-      "id": "content-1",
+      "id": "content-l1-1",
       "lessonId": "lesson-1",
       "section": "conversation",
       "speaker": "Kiprono",
@@ -80,7 +80,7 @@
       "orderIndex": 1
     },
     {
-      "id": "content-2",
+      "id": "content-l1-2",
       "lessonId": "lesson-1",
       "section": "conversation",
       "speaker": "Chelimo",
@@ -95,7 +95,7 @@
       "orderIndex": 2
     },
     {
-      "id": "content-3",
+      "id": "content-l1-3",
       "lessonId": "lesson-1",
       "section": "conversation",
       "speaker": "Kiprono",
@@ -110,7 +110,7 @@
       "orderIndex": 3
     },
     {
-      "id": "content-4",
+      "id": "content-l1-4",
       "lessonId": "lesson-1",
       "section": "conversation",
       "speaker": "Chelimo",
@@ -125,7 +125,7 @@
       "orderIndex": 4
     },
     {
-      "id": "content-5",
+      "id": "content-l1-5",
       "lessonId": "lesson-1",
       "section": "conversation",
       "speaker": "Kiprono",
@@ -140,7 +140,7 @@
       "orderIndex": 5
     },
     {
-      "id": "content-6",
+      "id": "content-l1-6",
       "lessonId": "lesson-1",
       "section": "conversation",
       "speaker": "Chelimo",
@@ -155,7 +155,7 @@
       "orderIndex": 6
     },
     {
-      "id": "content-7",
+      "id": "content-l1-7",
       "lessonId": "lesson-1",
       "section": "table",
       "kalenjin": "Iyamune",
@@ -169,7 +169,7 @@
       "orderIndex": 7
     },
     {
-      "id": "content-8",
+      "id": "content-l1-8",
       "lessonId": "lesson-1",
       "section": "table",
       "kalenjin": "Ichamegei / Imi komye",
@@ -183,7 +183,7 @@
       "orderIndex": 8
     },
     {
-      "id": "content-9",
+      "id": "content-l1-9",
       "lessonId": "lesson-1",
       "section": "table",
       "kalenjin": "Koiru komye?",
@@ -197,7 +197,7 @@
       "orderIndex": 9
     },
     {
-      "id": "content-10",
+      "id": "content-l1-10",
       "lessonId": "lesson-1",
       "section": "table",
       "kalenjin": "Kaune betut?",
@@ -211,7 +211,7 @@
       "orderIndex": 10
     },
     {
-      "id": "content-11",
+      "id": "content-l1-11",
       "lessonId": "lesson-1",
       "section": "table",
       "kalenjin": "Ka kararan",
@@ -225,7 +225,7 @@
       "orderIndex": 11
     },
     {
-      "id": "content-12",
+      "id": "content-l1-12",
       "lessonId": "lesson-1",
       "section": "table",
       "kalenjin": "Ru komye / Rune tala",
@@ -239,7 +239,7 @@
       "orderIndex": 12
     },
     {
-      "id": "content-13",
+      "id": "content-l1-13",
       "lessonId": "lesson-1",
       "section": "table",
       "kalenjin": "Mwa?",
@@ -253,7 +253,7 @@
       "orderIndex": 13
     },
     {
-      "id": "content-14",
+      "id": "content-l1-14",
       "lessonId": "lesson-1",
       "section": "table",
       "kalenjin": "Mami ngal (singular) / Mami ngala (plural)",
@@ -267,7 +267,7 @@
       "orderIndex": 14
     },
     {
-      "id": "content-15",
+      "id": "content-l1-15",
       "lessonId": "lesson-1",
       "section": "table",
       "kalenjin": "Saisere",
@@ -281,7 +281,7 @@
       "orderIndex": 15
     },
     {
-      "id": "content-16",
+      "id": "content-l1-16",
       "lessonId": "lesson-1",
       "section": "table",
       "kalenjin": "Ngetuye sait age",
@@ -295,7 +295,7 @@
       "orderIndex": 16
     },
     {
-      "id": "content-17",
+      "id": "content-l1-17",
       "lessonId": "lesson-1",
       "section": "table",
       "kalenjin": "Ngetuye karon",
@@ -309,7 +309,7 @@
       "orderIndex": 17
     },
     {
-      "id": "content-18",
+      "id": "content-l1-18",
       "lessonId": "lesson-1",
       "section": "table",
       "kalenjin": "Sigetuye",
