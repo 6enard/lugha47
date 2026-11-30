@@ -122,8 +122,8 @@ const syllableSets = consonants.map((c) => ({ c, syllables: buildSyllables(c) })
 const allSyllables = syllableSets.flatMap((s) => s.syllables);
 
 const quizSamples: QuizSample[] = [
-  // Letters that do not exist in Kikuyu (real letters as options)
-  ...['D', 'F', 'J', 'L', 'P'].map((fake) => ({
+  // NOT in the alphabet (letters Kikuyu doesn't use)
+  ...['D', 'L'].map((fake) => ({
     prompt: 'Know the alphabet',
     question: 'Which of these letters is NOT in the Kikuyu alphabet?',
     answer: fake,
@@ -132,7 +132,6 @@ const quizSamples: QuizSample[] = [
   // Alphabet order — Kikuyu skips letters English speakers expect
   ...([
     ['C', 'G'],
-    ['H', 'K'],
     ['T', 'W'],
   ] as const).map(([after, answer]) => ({
     prompt: 'Alphabet order',
@@ -140,17 +139,11 @@ const quizSamples: QuizSample[] = [
     answer,
     pool: letters,
   })),
-  // Vowel sequence and the special vowels
+  // Vowel row knowledge
   {
     prompt: 'The vowel row',
     question: 'Kikuyu vowels follow the row a, e, i, o, u, î, û. Which vowel comes right after "o"?',
     answer: 'u',
-    pool: [...vowels, 'ê', 'õ'],
-  },
-  {
-    prompt: 'The two special vowels',
-    question: 'Two Kikuyu vowels are written with a circumflex (ˆ). Which of these is one of them?',
-    answer: 'û',
     pool: [...vowels, 'ê', 'õ'],
   },
   {
@@ -160,13 +153,14 @@ const quizSamples: QuizSample[] = [
     pool: ['5', '6', '7', '8'],
   },
   // Complete the syllable set (one syllable hidden from the full set shown in the lesson).
-  // Distractors never repeat syllables already shown — they are the same vowel from other consonants.
-  ...syllableSets.map(({ c, syllables }, i) => {
+  // Distractors are same-vowel syllables from other consonants, never ones already shown.
+  ...([syllableSets[0], syllableSets[14]]).map(({ c, syllables }, i) => {
     const missingIndex = i % syllables.length;
     const answer = syllables[missingIndex];
     const shown = syllables.filter((_, idx) => idx !== missingIndex);
     const sameVowelElsewhere = consonants
       .filter((other) => other !== c)
+      .slice(0, 8)
       .map((other) => buildSyllables(other)[missingIndex]);
     const label = c.endsWith("'") ? `${c}a` : c;
     return {
@@ -177,32 +171,24 @@ const quizSamples: QuizSample[] = [
     };
   }),
   // Syllables that cannot exist in Kikuyu (impossible consonants)
-  ...['la', 'da', 'fa', 'pa', 'sa', 'va'].map((fake) => ({
+  ...['la', 'fa'].map((fake) => ({
     prompt: 'Know the syllables',
     question: 'Which of these syllables is NOT in the Kikuyu alphabet?',
     answer: fake,
     pool: allSyllables,
   })),
-  // Circumflex syllables vs plain ones
-  ...([
-    ['bû', 0],
-    ['rî', 5],
-    ['thû', 15],
-  ] as const).map(([answer, setIndex]) => {
-    const plain = syllableSets[setIndex].syllables.filter((s) => !/[îû]/.test(s));
-    const plainMb = buildSyllables('mb').filter((s) => !/[îû]/.test(s));
-    return {
-      prompt: 'Circumflex vowels',
-      question: 'Which of these syllables uses a circumflex vowel (ˆ)?',
-      answer,
-      pool: [...plain, ...plainMb],
-    };
-  }),
+  // Circumflex recognition — vowel and syllable level
   {
-    prompt: "The ng'a rule",
-    question: "ng'a keeps its base and only changes the final vowel. Which of these is NOT a real ng'a syllable?",
-    answer: "ng'ê",
-    pool: buildSyllables("ng'a"),
+    prompt: 'The two special vowels',
+    question: 'Two Kikuyu vowels are written with a circumflex (ˆ). Which of these is one of them?',
+    answer: 'û',
+    pool: [...vowels, 'ê', 'õ'],
+  },
+  {
+    prompt: 'Circumflex syllables',
+    question: 'Which of these syllables uses a circumflex vowel (ˆ)?',
+    answer: 'bû',
+    pool: [...syllableSets[0].syllables.filter((s) => !/[îû]/.test(s)), ...buildSyllables('mb').filter((s) => !/[îû]/.test(s))],
   },
 ];
 

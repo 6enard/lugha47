@@ -267,11 +267,19 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
                       }`}>
                         {currentTurn.speaker}
                       </p>
-                      <p className="text-lg md:text-xl font-bold leading-tight mb-1">
+                      <p className="text-lg md:text-xl font-bold leading-tight mb-1.5">
+                        <span className={`block text-[10px] font-bold uppercase tracking-widest mb-0.5 ${isLeftTurn ? 'text-ink-400' : 'text-white/60'}`}>
+                          English
+                        </span>
                         {currentTurn.english}
                       </p>
-                      <p className={`lang-font text-lg md:text-xl font-bold leading-tight mb-1 ${isLeftTurn ? '' : '!text-white'}`}>
-                        {getLanguageWord(currentTurn)}
+                      <p className={`lang-font text-lg md:text-xl font-bold leading-tight pt-1.5 border-t ${isLeftTurn ? 'border-gray-200' : 'border-white/30 !text-white'}`}>
+                        <span className={`block text-[10px] font-bold uppercase tracking-widest mb-0.5 font-body ${isLeftTurn ? 'text-forest-600' : 'text-white/70'}`}>
+                          Kalenjin
+                        </span>
+                        <span className={isLeftTurn ? '' : 'font-body !text-white'}>
+                          {getLanguageWord(currentTurn)}
+                        </span>
                       </p>
                     </div>
                     {!isLeftTurn && (
