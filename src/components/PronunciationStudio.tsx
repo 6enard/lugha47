@@ -37,9 +37,10 @@ function probeAudio(src: string): Promise<boolean> {
 export function PronunciationStudio({ audioSrc, variants, variant = 'full' }: PronunciationStudioProps) {
   const compact = variant === 'compact';
   const multi = !!variants && variants.length > 1;
+  const hasVariants = !!variants && variants.length > 0;
 
   const [nativeError, setNativeError] = useState(false);
-  const [availability, setAvailability] = useState<boolean[] | null>(multi ? null : null);
+  const [availability, setAvailability] = useState<boolean[] | null>(null);
   const [activeVariant, setActiveVariant] = useState(0);
   const [isRecording, setIsRecording] = useState(false);
   const [recordError, setRecordError] = useState<string | null>(null);
@@ -53,7 +54,7 @@ export function PronunciationStudio({ audioSrc, variants, variant = 'full' }: Pr
   const chunksRef = useRef<Blob[]>([]);
   const recordedUrlRef = useRef<string | null>(null);
 
-  const sources: { label: string; src: string }[] = multi
+  const sources: { label: string; src: string }[] = hasVariants
     ? variants!
     : audioSrc
       ? [{ label: 'Listen', src: audioSrc }]
@@ -64,11 +65,11 @@ export function PronunciationStudio({ audioSrc, variants, variant = 'full' }: Pr
   useEffect(() => {
     setNativeError(false);
     setActiveVariant(0);
-    if (!multi) setAvailability(null);
+    setAvailability(null);
   }, [sourcesKey]);
 
   useEffect(() => {
-    if (!multi) return;
+    if (sources.length === 0) return;
     let cancelled = false;
     Promise.all(sources.map((s) => probeAudio(s.src))).then((res) => {
       if (!cancelled) setAvailability(res);
@@ -159,12 +160,13 @@ export function PronunciationStudio({ audioSrc, variants, variant = 'full' }: Pr
     recorderRef.current?.stop();
   };
 
-  const availableSources = multi
-    ? sources.map((s, i) => ({ ...s, available: availability?.[i] ?? false }))
-    : sources.map((s) => ({ ...s, available: !nativeError }));
+  const availableSources = sources.map((s, i) => ({
+    ...s,
+    available: availability ? availability[i] : false,
+  }));
 
-  const anyAvailable = multi ? (availability?.some(Boolean) ?? false) : !nativeError;
-  const probing = multi && availability === null;
+  const anyAvailable = availability?.some(Boolean) ?? false;
+  const probing = sources.length > 0 && availability === null;
 
   const listenButtons = availableSources.map((s, idx) => (
     <button
@@ -245,7 +247,7 @@ export function PronunciationStudio({ audioSrc, variants, variant = 'full' }: Pr
   ) : recordError ? (
     <span className="text-xs text-kanga-600">{recordError}</span>
   ) : !anyAvailable ? (
-    multi && probing ? null : (
+    probing ? null : (
       <span className="text-xs text-ink-400">Audio not added yet</span>
     )
   ) : recordedUrl ? (
