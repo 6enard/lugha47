@@ -129,26 +129,38 @@ const quizSamples: QuizSample[] = [
     answer: fake,
     pool: letters,
   })),
-  // Vowels that do not exist in Kikuyu (real vowels as options)
-  ...['ê', 'õ'].map((fake) => ({
-    prompt: 'Know the vowels',
-    question: 'Which of these is NOT a Kikuyu vowel?',
-    answer: fake,
-    pool: vowels,
+  // Alphabet order — Kikuyu skips letters English speakers expect
+  ...([
+    ['C', 'G'],
+    ['H', 'K'],
+    ['T', 'W'],
+  ] as const).map(([after, answer]) => ({
+    prompt: 'Alphabet order',
+    question: `In the Kikuyu alphabet, which letter comes right after "${after}"?`,
+    answer,
+    pool: letters,
   })),
+  // Vowel sequence and the special vowels
   {
-    prompt: 'Vowel order',
-    question: 'In the Kikuyu vowel row a, e, i, o, u, î, û — which vowel comes right after "o"?',
+    prompt: 'The vowel row',
+    question: 'Kikuyu vowels follow the row a, e, i, o, u, î, û. Which vowel comes right after "o"?',
     answer: 'u',
-    pool: vowels,
+    pool: [...vowels, 'ê', 'õ'],
   },
   {
     prompt: 'The two special vowels',
-    question: 'Kikuyu writes two of its vowels with a circumflex (ˆ). Which of these is one of them?',
+    question: 'Two Kikuyu vowels are written with a circumflex (ˆ). Which of these is one of them?',
     answer: 'û',
     pool: [...vowels, 'ê', 'õ'],
   },
-  // Complete the syllable set (one syllable hidden from the full set shown in the lesson)
+  {
+    prompt: 'Counting vowels',
+    question: 'How many vowels does the Kikuyu alphabet have?',
+    answer: '7',
+    pool: ['5', '6', '7', '8'],
+  },
+  // Complete the syllable set (one syllable hidden from the full set shown in the lesson).
+  // Distractors never repeat syllables already shown — they are the same vowel from other consonants.
   ...syllableSets.map(({ c, syllables }, i) => {
     const missingIndex = i % syllables.length;
     const answer = syllables[missingIndex];
@@ -161,7 +173,7 @@ const quizSamples: QuizSample[] = [
       prompt: `The "${label}" syllable set`,
       question: `Which syllable completes this set: ${shown.join(', ')}?`,
       answer,
-      pool: [...syllables, ...sameVowelElsewhere],
+      pool: sameVowelElsewhere,
     };
   }),
   // Syllables that cannot exist in Kikuyu (impossible consonants)

@@ -56,8 +56,9 @@ function buildSteps(content: LessonContent[]): Step[] {
     steps.push({ id: 'vowels', label: 'Vowels', kind: 'vowel', items: vowels });
   }
 
-  // Consonant is the syllable minus its trailing vowel (e.g. "ng'a" -> "ng'")
-  const getConsonant = (s: LessonContent) => s.kikuyu.replace(/[aeiou]$/, '');
+  // Consonant is the syllable minus its trailing vowel, including î/û
+  // (e.g. "cû" -> "c", "ng'û" -> "ng'")
+  const getConsonant = (s: LessonContent) => s.kikuyu.replace(/[aeiouîû]$/, '');
 
   const seenConsonants: string[] = [];
   for (const item of syllables) {
