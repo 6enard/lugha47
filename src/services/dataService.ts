@@ -101,11 +101,18 @@ export interface QuizResult {
 
 let seedPromise: Promise<void> | null = null;
 
+// Content (languages, lessons, quiz questions) is bundled with the app, so reads
+// resolve instantly from static data. Seeding/syncing runs in the background so
+// writes (progress, quiz results) have somewhere to land.
 function ensureSeeded(): Promise<void> {
   if (!seedPromise) {
     seedPromise = seedFirestoreIfEmpty();
   }
   return seedPromise;
+}
+
+function triggerSeed(): void {
+  void ensureSeeded().catch(() => undefined);
 }
 
 function filterLessonsByLanguage(lessons: Lesson[], languageId?: string): Lesson[] {
@@ -116,48 +123,17 @@ function filterLessonsByLanguage(lessons: Lesson[], languageId?: string): Lesson
 }
 
 export const getLanguages = async (): Promise<Language[]> => {
-  await ensureSeeded();
-  try {
-    const snapshot = await getDocs(collection(db, 'languages'));
-    if (!snapshot.empty) {
-      return snapshot.docs.map((d) => ({ id: d.id, ...d.data() })) as Language[];
-    }
-  } catch (error) {
-    console.error('Error fetching languages from Firestore:', error);
-  }
+  triggerSeed();
   return staticData.languages as Language[];
 };
 
 export const getLessons = async (languageId?: string): Promise<Lesson[]> => {
-  await ensureSeeded();
-  try {
-    const q = query(collection(db, 'lessons'), orderBy('orderIndex', 'asc'));
-    const snapshot = await getDocs(q);
-    if (!snapshot.empty) {
-      const all = snapshot.docs.map((d) => ({ id: d.id, ...d.data() })) as Lesson[];
-      return filterLessonsByLanguage(all, languageId);
-    }
-  } catch (error) {
-    console.error('Error fetching lessons from Firestore:', error);
-  }
+  triggerSeed();
   return filterLessonsByLanguage(allLessons, languageId);
 };
 
 export const getLessonContent = async (lessonId: string): Promise<LessonContent[]> => {
-  await ensureSeeded();
-  try {
-    const q = query(
-      collection(db, 'lessonContent'),
-      where('lessonId', '==', lessonId),
-      orderBy('orderIndex', 'asc')
-    );
-    const snapshot = await getDocs(q);
-    if (!snapshot.empty) {
-      return snapshot.docs.map((d) => ({ id: d.id, ...d.data() })) as LessonContent[];
-    }
-  } catch (error) {
-    console.error('Error fetching lesson content from Firestore:', error);
-  }
+  triggerSeed();
   return allContent
     .filter((c) => c.lessonId === lessonId)
     .sort((a, b) => a.orderIndex - b.orderIndex);
@@ -225,20 +201,7 @@ export const getUserProgress = async (userId: string): Promise<Record<string, bo
 };
 
 export const getQuizQuestions = async (lessonId: string): Promise<QuizQuestion[]> => {
-  await ensureSeeded();
-  try {
-    const q = query(
-      collection(db, 'quizQuestions'),
-      where('lessonId', '==', lessonId),
-      orderBy('orderIndex', 'asc')
-    );
-    const snapshot = await getDocs(q);
-    if (!snapshot.empty) {
-      return snapshot.docs.map((d) => ({ id: d.id, ...d.data() })) as QuizQuestion[];
-    }
-  } catch (error) {
-    console.error('Error fetching quiz questions from Firestore:', error);
-  }
+  triggerSeed();
   return allQuiz
     .filter((q) => q.lessonId === lessonId)
     .sort((a, b) => a.orderIndex - b.orderIndex);
@@ -281,13 +244,16 @@ export const getQuizResults = async (userId: string, lessonId?: string): Promise
   }
 };
 
-export const getBestQuizScore = async (userId: string, lessonId: string): Promise<number> => {
+export const getUserBestScores = async (userId: string): Promise<Record<string, number>> => {
   try {
-    const results = await getQuizResults(userId, lessonId);
-    if (results.length === 0) return 0;
-    return Math.max(...results.map((r) => r.percentage));
+    const results = await getQuizResults(userId);
+    const best: Record<string, number> = {};
+    for (const r of results) {
+      best[r.lessonId] = Math.max(best[r.lessonId] ?? 0, r.percentage);
+    }
+    return best;
   } catch (error) {
-    console.error('Error fetching best quiz score:', error);
-    return 0;
+    console.error('Error fetching best quiz scores:', error);
+    return {};
   }
 };

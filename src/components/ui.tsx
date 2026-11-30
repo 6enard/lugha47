@@ -2,6 +2,35 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faArrowLeft } from '@fortawesome/free-solid-svg-icons';
 import type { ReactNode } from 'react';
 
+/* ── LoadingScreen ──────────────────────────────────── */
+export function LoadingScreen({ label = 'Loading' }: { label?: string }) {
+  return (
+    <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-b from-forest-50/60 to-white px-4">
+      <div className="relative w-20 h-20 mb-6">
+        <div className="absolute inset-0 rounded-full border-4 border-forest-100 border-t-forest-600 animate-spin" />
+        <img
+          src="/lughalogo.png"
+          alt=""
+          className="absolute inset-0 m-auto w-9 h-9 object-contain"
+        />
+      </div>
+      <div className="flex items-center gap-3">
+        <span className="text-lg font-bold text-forest-700 font-heading tracking-tight">LUGHA47</span>
+        <span className="text-ink-400 font-medium text-sm">{label}</span>
+      </div>
+      <div className="mt-4 flex gap-1.5">
+        {[0, 1, 2].map((i) => (
+          <span
+            key={i}
+            className="w-2 h-2 rounded-full bg-forest-400 animate-bounce"
+            style={{ animationDelay: `${i * 0.15}s`, animationDuration: '1s' }}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 /* ── ScreenHeader ───────────────────────────────────── */
 interface ScreenHeaderProps {
   title: string;

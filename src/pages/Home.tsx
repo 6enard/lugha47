@@ -26,6 +26,7 @@ import {
 } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
 import { getLanguages, saveUserLanguageSelection } from '../services/dataService';
+import { LoadingScreen } from '../components/ui';
 import { LanguageSelector } from '../components/LanguageSelector';
 import { LessonViewer } from '../components/LessonViewer';
 import { ConversationPractice } from '../components/ConversationPractice';
@@ -132,14 +133,7 @@ export function Home() {
   };
 
   if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <div className="w-10 h-10 border-4 border-forest-100 border-t-forest-600 rounded-full animate-spin mx-auto mb-3"></div>
-          <p className="text-ink-400 font-medium text-sm">Loading...</p>
-        </div>
-      </div>
-    );
+    return <LoadingScreen />;
   }
 
   const languagePickConfig = pendingCategory ? CATEGORY_CONFIG[pendingCategory] : null;

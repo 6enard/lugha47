@@ -9,12 +9,12 @@ import {
   faVolumeHigh,
 } from '@fortawesome/free-solid-svg-icons';
 import { useEffect, useState } from 'react';
-import { getLessons, getLessonContent, getQuizQuestions, saveQuizResult, saveUserProgress, getBestQuizScore, Lesson, LessonContent, QuizQuestion } from '../services/dataService';
+import { getLessons, getLessonContent, getQuizQuestions, saveQuizResult, saveUserProgress, getUserBestScores, Lesson, LessonContent, QuizQuestion } from '../services/dataService';
 import { Quiz } from './Quiz';
 import { SentenceBuilder } from './SentenceBuilder';
 import { LessonList } from './LessonList';
 import { AlphabetView } from './AlphabetView';
-import { ScreenHeader } from './ui';
+import { ScreenHeader, LoadingScreen } from './ui';
 import { getExercisesForLesson, SentenceExercise } from '../data/sentences';
 import { useAuth } from '../contexts/AuthContext';
 import { PronunciationStudio } from './PronunciationStudio';
@@ -54,13 +54,7 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
         setLessons(lessonsWithContent);
 
         if (user) {
-          const scores: Record<string, number> = {};
-          await Promise.all(
-            lessonsWithContent.map(async (lesson) => {
-              const score = await getBestQuizScore(user.uid, lesson.id);
-              if (score > 0) scores[lesson.id] = score;
-            })
-          );
+          const scores = await getUserBestScores(user.uid);
           setBestScores(scores);
         }
       } catch (error) {
@@ -73,11 +67,7 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
   }, [user, languageId]);
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center py-20">
-        <div className="w-10 h-10 border-4 border-forest-100 border-t-forest-600 rounded-full animate-spin"></div>
-      </div>
-    );
+    return <LoadingScreen label="Loading lessons" />;
   }
 
   const getLanguageName = (lang: string) => {
