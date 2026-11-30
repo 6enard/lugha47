@@ -5,6 +5,8 @@ import {
   faBullseye,
   faMessage,
   faBookOpen,
+  faMicrophone,
+  faVolumeHigh,
 } from '@fortawesome/free-solid-svg-icons';
 import { useEffect, useState } from 'react';
 import { getLessons, getLessonContent, getQuizQuestions, saveQuizResult, saveUserProgress, getBestQuizScore, Lesson, LessonContent, QuizQuestion } from '../services/dataService';
@@ -31,6 +33,7 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
   const [loading, setLoading] = useState(true);
   const [viewMode, setViewMode] = useState<'list' | 'detail' | 'sentences' | 'quiz'>('list');
   const [cardIndex, setCardIndex] = useState(0);
+  const [sectionStep, setSectionStep] = useState(0);
   const [quizQuestions, setQuizQuestions] = useState<QuizQuestion[]>([]);
   const [sentenceExercises, setSentenceExercises] = useState<SentenceExercise[]>([]);
   const [bestScores, setBestScores] = useState<Record<string, number>>({});
@@ -87,6 +90,7 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
     if (lesson) {
       setSelectedLesson(lesson);
       setCardIndex(0);
+      setSectionStep(0);
       setViewMode('detail');
     }
   };
@@ -183,6 +187,14 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
     const tableRows = selectedLesson.content.filter((c) => c.section === 'table');
 
     if (hasSections) {
+      const totalSteps = conversationTurns.length + (tableRows.length > 0 ? 1 : 0);
+      const isConversationStep = sectionStep < conversationTurns.length;
+      const isTableStep = !isConversationStep && tableRows.length > 0;
+      const isLastStep = sectionStep === totalSteps - 1;
+
+      const currentTurn = isConversationStep ? conversationTurns[sectionStep] : null;
+      const isLeftTurn = currentTurn ? (currentTurn.orderIndex % 2) === 1 : false;
+
       return (
         <div className="screen-enter max-w-2xl mx-auto">
           <ScreenHeader
@@ -193,63 +205,97 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
             icon={<FontAwesomeIcon icon={faBookOpen} className="text-2xl text-forest-600" />}
           />
 
-          {/* Conversation section */}
-          {conversationTurns.length > 0 && (
-            <div className="mb-8">
+          {/* Progress dots */}
+          <div className="flex items-center justify-center gap-1.5 mb-6 flex-wrap">
+            <span className="text-sm font-semibold text-ink-400 mr-3">
+              {sectionStep + 1} / {totalSteps}
+            </span>
+            {Array.from({ length: totalSteps }).map((_, idx) => (
+              <div
+                key={idx}
+                className={`h-2.5 rounded-full transition-all duration-300 ${
+                  idx === sectionStep ? 'w-8 bg-forest-500' : idx < sectionStep ? 'w-2.5 bg-forest-400' : 'w-2.5 bg-gray-200'
+                }`}
+              />
+            ))}
+          </div>
+
+          {/* Conversation step — one turn at a time */}
+          {isConversationStep && currentTurn && (
+            <div>
               <h3 className="text-lg font-bold text-ink-900 mb-1 flex items-center gap-2">
                 <FontAwesomeIcon icon={faMessage} className="text-forest-600" />
                 Conversation
               </h3>
               <p className="text-sm text-ink-500 mb-4">
-                A greeting between Kiprono and Chelimo, with the Kalenjin translation.
+                A greeting between Kiprono and Chelimo. Tap next to reveal each line.
               </p>
-              <div className="card p-5 md:p-6 space-y-3">
-                {conversationTurns.map((turn) => {
-                  const isLeft = (turn.orderIndex % 2) === 1;
-                  return (
-                    <div
-                      key={turn.id}
-                      className={`flex gap-3 ${isLeft ? 'justify-start' : 'justify-end'}`}
-                    >
-                      {isLeft && (
-                        <div className="flex-shrink-0 w-10 h-10 bg-forest-500 rounded-xl flex items-center justify-center">
-                          <span className="text-white font-bold text-sm">K</span>
-                        </div>
-                      )}
-                      <div
-                        className={`max-w-[80%] rounded-2xl p-4 ${
-                          isLeft
-                            ? 'bg-white border border-gray-200'
-                            : 'bg-forest-500 text-white'
-                        }`}
-                      >
-                        <p className={`text-xs font-bold uppercase tracking-wider mb-1.5 ${
-                          isLeft ? 'text-forest-700' : 'text-white/70'
-                        }`}>
-                          {turn.speaker}
-                        </p>
-                        <p className="text-lg md:text-xl font-bold leading-tight mb-1">
-                          {turn.english}
-                        </p>
-                        <p className={`text-sm ${isLeft ? 'text-ink-400' : 'text-white/80'}`}>
-                          {turn.kalenjin}
-                        </p>
+
+              <div className="card p-5 md:p-6 min-h-[260px] flex items-center">
+                <div className="w-full">
+                  <div className={`flex gap-3 ${isLeftTurn ? 'justify-start' : 'justify-end'}`}>
+                    {isLeftTurn && (
+                      <div className="flex-shrink-0 w-10 h-10 bg-forest-500 rounded-xl flex items-center justify-center">
+                        <span className="text-white font-bold text-sm">K</span>
                       </div>
-                      {!isLeft && (
-                        <div className="flex-shrink-0 w-10 h-10 bg-lake-500 rounded-xl flex items-center justify-center">
-                          <span className="text-white font-bold text-sm">C</span>
-                        </div>
-                      )}
+                    )}
+                    <div
+                      className={`max-w-[80%] rounded-2xl p-4 ${
+                        isLeftTurn
+                          ? 'bg-white border border-gray-200'
+                          : 'bg-forest-500 text-white'
+                      }`}
+                      style={{ animation: 'slideIn 0.3s ease-out' }}
+                    >
+                      <p className={`text-xs font-bold uppercase tracking-wider mb-1.5 ${
+                        isLeftTurn ? 'text-forest-700' : 'text-white/70'
+                      }`}>
+                        {currentTurn.speaker}
+                      </p>
+                      <p className="text-lg md:text-xl font-bold leading-tight mb-1">
+                        {currentTurn.english}
+                      </p>
+                      <p className={`text-sm ${isLeftTurn ? 'text-ink-400' : 'text-white/80'}`}>
+                        {currentTurn.kalenjin}
+                      </p>
                     </div>
-                  );
-                })}
+                    {!isLeftTurn && (
+                      <div className="flex-shrink-0 w-10 h-10 bg-lake-500 rounded-xl flex items-center justify-center">
+                        <span className="text-white font-bold text-sm">C</span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {/* Audio + record row (placeholder for future voice recording) */}
+              <div className="mt-4 flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  className="btn btn-secondary px-4 py-2.5 flex items-center gap-2"
+                  title="Listen to the correct pronunciation (coming soon)"
+                >
+                  <FontAwesomeIcon icon={faVolumeHigh} className="text-base text-forest-600" />
+                  <span className="text-sm">Listen</span>
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-secondary px-4 py-2.5 flex items-center gap-2"
+                  title="Record your voice and compare (coming soon)"
+                >
+                  <FontAwesomeIcon icon={faMicrophone} className="text-base text-lake-600" />
+                  <span className="text-sm">Record</span>
+                </button>
+                <span className="text-xs text-ink-400">
+                  Voice recording coming soon — practice saying the line out loud.
+                </span>
               </div>
             </div>
           )}
 
-          {/* Translation table section */}
-          {tableRows.length > 0 && (
-            <div className="mb-8">
+          {/* Translation table step */}
+          {isTableStep && (
+            <div>
               <h3 className="text-lg font-bold text-ink-900 mb-1 flex items-center gap-2">
                 <FontAwesomeIcon icon={faBookOpen} className="text-forest-600" />
                 Translation Table
@@ -285,36 +331,68 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
             </div>
           )}
 
-          {/* CTA */}
-          <div className="card p-6 border-sun-200 bg-sun-50/50">
-            <div className="flex items-start gap-4">
-              <div className="w-12 h-12 bg-sun-400 rounded-xl flex items-center justify-center flex-shrink-0">
-                <FontAwesomeIcon icon={faBullseye} className="text-xl text-ink-900" />
-              </div>
-              <div className="flex-1">
-                <p className="text-lg font-bold text-ink-900 mb-1">Ready for the quiz?</p>
-                <p className="text-ink-500 mb-4 text-sm leading-relaxed">
-                  Test what you've learned from the conversation and translation table.
-                </p>
-                <div className="flex flex-col sm:flex-row gap-3">
-                  <button
-                    onClick={handleStartQuiz}
-                    className="btn btn-primary px-6 py-3 flex items-center justify-center gap-2"
-                  >
-                    <FontAwesomeIcon icon={faBullseye} className="text-base" />
-                    Start Quiz
-                  </button>
-                  <button
-                    onClick={handleStartSentences}
-                    className="btn btn-secondary px-6 py-3 flex items-center justify-center gap-2"
-                  >
-                    <FontAwesomeIcon icon={faMessage} className="text-base" />
-                    Build Sentences
-                  </button>
+          {/* Navigation */}
+          <div className="mt-6 flex items-center justify-between gap-4">
+            <button
+              onClick={() => sectionStep > 0 && setSectionStep(sectionStep - 1)}
+              disabled={sectionStep === 0}
+              className="btn btn-secondary px-5 py-3 flex items-center gap-2"
+            >
+              <FontAwesomeIcon icon={faArrowLeft} className="text-base" />
+              <span className="hidden sm:inline">Previous</span>
+            </button>
+
+            {isLastStep ? (
+              <button
+                onClick={handleStartQuiz}
+                className="btn btn-primary px-6 py-3 flex items-center gap-2"
+              >
+                <FontAwesomeIcon icon={faBullseye} className="text-base" />
+                Start Quiz
+              </button>
+            ) : (
+              <button
+                onClick={() => setSectionStep(sectionStep + 1)}
+                className="btn btn-primary px-6 py-3 flex items-center gap-2"
+              >
+                Next
+                <FontAwesomeIcon icon={faArrowRight} className="text-base" />
+              </button>
+            )}
+          </div>
+
+          {/* Final step CTA */}
+          {isLastStep && (
+            <div className="mt-6 card p-6 border-sun-200 bg-sun-50/50">
+              <div className="flex items-start gap-4">
+                <div className="w-12 h-12 bg-sun-400 rounded-xl flex items-center justify-center flex-shrink-0">
+                  <FontAwesomeIcon icon={faBullseye} className="text-xl text-ink-900" />
+                </div>
+                <div className="flex-1">
+                  <p className="text-lg font-bold text-ink-900 mb-1">Ready for the quiz?</p>
+                  <p className="text-ink-500 mb-4 text-sm leading-relaxed">
+                    Test what you've learned from the conversation and translation table.
+                  </p>
+                  <div className="flex flex-col sm:flex-row gap-3">
+                    <button
+                      onClick={handleStartQuiz}
+                      className="btn btn-primary px-6 py-3 flex items-center justify-center gap-2"
+                    >
+                      <FontAwesomeIcon icon={faBullseye} className="text-base" />
+                      Start Quiz
+                    </button>
+                    <button
+                      onClick={handleStartSentences}
+                      className="btn btn-secondary px-6 py-3 flex items-center justify-center gap-2"
+                    >
+                      <FontAwesomeIcon icon={faMessage} className="text-base" />
+                      Build Sentences
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
+          )}
         </div>
       );
     }
