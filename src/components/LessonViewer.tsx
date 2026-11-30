@@ -164,22 +164,164 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
     );
   }
 
+  const getLanguageWord = (card: LessonContent) => {
+    switch (languageId) {
+      case 'kalenjin': return card.kalenjin;
+      case 'kikuyu': return card.kikuyu;
+      case 'luo': return card.luo;
+      case 'kamba': return card.kamba;
+      case 'luhya': return card.luhya;
+      case 'gusii': return card.gusii;
+      case 'somali': return card.somali;
+      default: return card.kalenjin;
+    }
+  };
+
   if (viewMode === 'detail' && selectedLesson) {
+    const hasSections = selectedLesson.content.some((c) => c.section);
+    const conversationTurns = selectedLesson.content.filter((c) => c.section === 'conversation');
+    const tableRows = selectedLesson.content.filter((c) => c.section === 'table');
+
+    if (hasSections) {
+      return (
+        <div className="screen-enter max-w-2xl mx-auto">
+          <ScreenHeader
+            title={selectedLesson.title}
+            subtitle={selectedLesson.description}
+            onBack={() => setViewMode('list')}
+            backLabel="Back to Lessons"
+            icon={<FontAwesomeIcon icon={faBookOpen} className="text-2xl text-forest-600" />}
+          />
+
+          {/* Conversation section */}
+          {conversationTurns.length > 0 && (
+            <div className="mb-8">
+              <h3 className="text-lg font-bold text-ink-900 mb-1 flex items-center gap-2">
+                <FontAwesomeIcon icon={faMessage} className="text-forest-600" />
+                Conversation
+              </h3>
+              <p className="text-sm text-ink-500 mb-4">
+                A greeting between Kiprono and Chelimo, with the Kalenjin translation.
+              </p>
+              <div className="card p-5 md:p-6 space-y-3">
+                {conversationTurns.map((turn) => {
+                  const isLeft = (turn.orderIndex % 2) === 1;
+                  return (
+                    <div
+                      key={turn.id}
+                      className={`flex gap-3 ${isLeft ? 'justify-start' : 'justify-end'}`}
+                    >
+                      {isLeft && (
+                        <div className="flex-shrink-0 w-10 h-10 bg-forest-500 rounded-xl flex items-center justify-center">
+                          <span className="text-white font-bold text-sm">K</span>
+                        </div>
+                      )}
+                      <div
+                        className={`max-w-[80%] rounded-2xl p-4 ${
+                          isLeft
+                            ? 'bg-white border border-gray-200'
+                            : 'bg-forest-500 text-white'
+                        }`}
+                      >
+                        <p className={`text-xs font-bold uppercase tracking-wider mb-1.5 ${
+                          isLeft ? 'text-forest-700' : 'text-white/70'
+                        }`}>
+                          {turn.speaker}
+                        </p>
+                        <p className="text-lg md:text-xl font-bold leading-tight mb-1">
+                          {turn.english}
+                        </p>
+                        <p className={`text-sm ${isLeft ? 'text-ink-400' : 'text-white/80'}`}>
+                          {turn.kalenjin}
+                        </p>
+                      </div>
+                      {!isLeft && (
+                        <div className="flex-shrink-0 w-10 h-10 bg-lake-500 rounded-xl flex items-center justify-center">
+                          <span className="text-white font-bold text-sm">C</span>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* Translation table section */}
+          {tableRows.length > 0 && (
+            <div className="mb-8">
+              <h3 className="text-lg font-bold text-ink-900 mb-1 flex items-center gap-2">
+                <FontAwesomeIcon icon={faBookOpen} className="text-forest-600" />
+                Translation Table
+              </h3>
+              <p className="text-sm text-ink-500 mb-4">
+                Key Kalenjin phrases from the greeting sequence and their English meanings.
+              </p>
+              <div className="card overflow-hidden">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left">
+                    <thead>
+                      <tr className="bg-forest-50 text-forest-800">
+                        <th className="px-4 py-3 text-xs font-bold uppercase tracking-wider w-12">#</th>
+                        <th className="px-4 py-3 text-xs font-bold uppercase tracking-wider">Kalenjin</th>
+                        <th className="px-4 py-3 text-xs font-bold uppercase tracking-wider">English</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {tableRows.map((row, idx) => (
+                        <tr
+                          key={row.id}
+                          className={idx % 2 === 0 ? 'bg-white' : 'bg-gray-50/60'}
+                        >
+                          <td className="px-4 py-3 text-sm font-bold text-ink-400">{idx + 1}</td>
+                          <td className="px-4 py-3 text-base font-bold text-ink-900">{row.kalenjin}</td>
+                          <td className="px-4 py-3 text-base text-ink-700">{row.english}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* CTA */}
+          <div className="card p-6 border-sun-200 bg-sun-50/50">
+            <div className="flex items-start gap-4">
+              <div className="w-12 h-12 bg-sun-400 rounded-xl flex items-center justify-center flex-shrink-0">
+                <FontAwesomeIcon icon={faBullseye} className="text-xl text-ink-900" />
+              </div>
+              <div className="flex-1">
+                <p className="text-lg font-bold text-ink-900 mb-1">Ready for the quiz?</p>
+                <p className="text-ink-500 mb-4 text-sm leading-relaxed">
+                  Test what you've learned from the conversation and translation table.
+                </p>
+                <div className="flex flex-col sm:flex-row gap-3">
+                  <button
+                    onClick={handleStartQuiz}
+                    className="btn btn-primary px-6 py-3 flex items-center justify-center gap-2"
+                  >
+                    <FontAwesomeIcon icon={faBullseye} className="text-base" />
+                    Start Quiz
+                  </button>
+                  <button
+                    onClick={handleStartSentences}
+                    className="btn btn-secondary px-6 py-3 flex items-center justify-center gap-2"
+                  >
+                    <FontAwesomeIcon icon={faMessage} className="text-base" />
+                    Build Sentences
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // Flashcard view (no sections)
     const currentCard = selectedLesson.content[cardIndex];
     const isLastCard = cardIndex === selectedLesson.content.length - 1;
-
-    const getLanguageWord = () => {
-      switch (languageId) {
-        case 'kalenjin': return currentCard.kalenjin;
-        case 'kikuyu': return currentCard.kikuyu;
-        case 'luo': return currentCard.luo;
-        case 'kamba': return currentCard.kamba;
-        case 'luhya': return currentCard.luhya;
-        case 'gusii': return currentCard.gusii;
-        case 'somali': return currentCard.somali;
-        default: return currentCard.kalenjin;
-      }
-    };
 
     return (
       <div className="screen-enter max-w-2xl mx-auto">
@@ -214,7 +356,7 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
                 {getLanguageName(languageId)}
               </p>
               <p className="text-4xl md:text-5xl font-bold text-ink-900 leading-tight">
-                {getLanguageWord()}
+                {getLanguageWord(currentCard)}
               </p>
             </div>
 

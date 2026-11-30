@@ -37,6 +37,8 @@ export interface LessonContent {
   somali: string;
   english: string;
   orderIndex: number;
+  section?: 'conversation' | 'table';
+  speaker?: string;
 }
 
 export interface QuizQuestion {
