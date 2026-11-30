@@ -66,6 +66,24 @@ export function PronunciationStudio({ audioSrc, variants, variant = 'full' }: Pr
     setNativeError(false);
     setActiveVariant(0);
     setAvailability(null);
+    // Discard any recording from the previous phrase so it never appears on another line
+    if (recorderRef.current && isRecording) {
+      recorderRef.current.onstop = null;
+      recorderRef.current.stop();
+      recorderRef.current = null;
+      setIsRecording(false);
+      streamRef.current?.getTracks().forEach((t) => t.stop());
+      streamRef.current = null;
+    }
+    if (recordedUrlRef.current) {
+      URL.revokeObjectURL(recordedUrlRef.current);
+      recordedUrlRef.current = null;
+    }
+    setRecordedUrl(null);
+    setRecordError(null);
+    setPlaying(null);
+    nativeRef.current?.pause();
+    mineRef.current?.pause();
   }, [sourcesKey]);
 
   useEffect(() => {
