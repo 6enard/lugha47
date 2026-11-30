@@ -141,7 +141,7 @@ export function Quiz({ questions, languageId, onComplete, onRetry, onBackToLesso
       {/* Question */}
       <div className="card p-6 md:p-8 mb-4">
         <p className="text-xs font-bold text-forest-600 uppercase tracking-widest mb-3">
-          Translate to {getLanguageName(languageId)}
+          {currentQuestion.prompt || `Translate to ${getLanguageName(languageId)}`}
         </p>
         <h2 className="text-2xl md:text-3xl font-bold text-ink-900 mb-6">
           {currentQuestion.question}

@@ -75,6 +75,7 @@ export interface QuizQuestion {
   id: string;
   lessonId: string;
   question: string;
+  prompt?: string;
   options: {
     kalenjin: string;
     kikuyu: string;

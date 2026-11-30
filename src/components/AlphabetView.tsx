@@ -145,7 +145,7 @@ export function AlphabetView({ title, description, content, onBack, onStartQuiz 
       <p className="text-sm text-ink-500 mb-4 leading-relaxed">
         {currentStep.kind === 'letter' && 'These are the consonants and letters of the Kikuyu alphabet. Tap a letter to hear its pronunciation.'}
         {currentStep.kind === 'vowel' && 'Kikuyu has seven vowels, including two special vowel sounds (î and û). Tap a vowel to hear its pronunciation.'}
-        {currentStep.kind === 'syllable' && 'Each consonant combines with the five vowels to form a full set of syllables. For ng’a, only the final vowel changes: ng’a, ng’e, ng’i, ng’o, ng’u.'}
+        {currentStep.kind === 'syllable' && 'Each consonant combines with all seven vowels to form a full syllable set. For ng’a, only the final vowel changes: ng’a, ng’e, ng’i, ng’o, ng’u, ng’î, ng’û.'}
       </p>
 
       {/* Tiles */}

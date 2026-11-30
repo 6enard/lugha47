@@ -26,6 +26,7 @@ export interface AlphabetQuiz {
   id: string;
   lessonId: string;
   question: string;
+  prompt?: string;
   options: {
     kalenjin: string;
     kikuyu: string;
@@ -42,13 +43,14 @@ const LESSON_ID = 'kikuyu-alphabet';
 
 const consonants = ['b', 'c', 'g', 'h', 'm', 'r', 'w', 'k', 'n', 't', 'y', 'mb', 'nd', 'ny', "ng'a", 'th', 'mw'];
 const baseVowels = ['a', 'e', 'i', 'o', 'u'];
-const vowels = [...baseVowels, 'î', 'û'];
+const syllableVowels = [...baseVowels, 'î', 'û'];
+const vowels = syllableVowels;
 const letters = ['A', 'B', 'C', 'G', 'H', 'K', 'M', 'N', 'R', 'T', 'W', 'Y'];
 
 function buildSyllables(consonant: string): string[] {
-  // For combos like ng'a, only the final vowel changes: ng'a, ng'e, ng'i, ng'o, ng'u
+  // For combos like ng'a, only the final vowel changes: ng'a, ng'e, ng'i, ng'o, ng'u, ng'î, ng'û
   const base = consonant.replace(/[aeiou]$/, '');
-  return baseVowels.map((v) => `${base}${v}`);
+  return syllableVowels.map((v) => `${base}${v}`);
 }
 
 const empty = { kalenjin: '', luo: '', kamba: '', luhya: '', gusii: '', somali: '' };
@@ -110,34 +112,86 @@ export const kikuyuAlphabetContent: AlphabetContent[] = (() => {
 })();
 
 interface QuizSample {
+  prompt: string;
   question: string;
   answer: string;
   pool: string[];
 }
 
+const syllableSets = consonants.map((c) => ({ c, syllables: buildSyllables(c) }));
+const allSyllables = syllableSets.flatMap((s) => s.syllables);
+
 const quizSamples: QuizSample[] = [
-  ...['A', 'C', 'M', 'T'].map((l) => ({
-    question: `Which of these is the letter ${l}?`,
-    answer: l,
+  // Letters that do not exist in Kikuyu (real letters as options)
+  ...['D', 'F', 'J', 'L', 'P'].map((fake) => ({
+    prompt: 'Know the alphabet',
+    question: 'Which of these letters is NOT in the Kikuyu alphabet?',
+    answer: fake,
     pool: letters,
   })),
-  ...['a', 'î', 'û'].map((v) => ({
-    question: `Which of these is the vowel ${v}?`,
-    answer: v,
+  // Vowels that do not exist in Kikuyu (real vowels as options)
+  ...['ê', 'õ'].map((fake) => ({
+    prompt: 'Know the vowels',
+    question: 'Which of these is NOT a Kikuyu vowel?',
+    answer: fake,
     pool: vowels,
   })),
-  ...consonants.map((c, i) => {
-    const syllables = buildSyllables(c);
-    const answer = syllables[i % syllables.length];
+  {
+    prompt: 'Vowel order',
+    question: 'In the Kikuyu vowel row a, e, i, o, u, î, û — which vowel comes right after "o"?',
+    answer: 'u',
+    pool: vowels,
+  },
+  {
+    prompt: 'The two special vowels',
+    question: 'Kikuyu writes two of its vowels with a circumflex (ˆ). Which of these is one of them?',
+    answer: 'û',
+    pool: [...vowels, 'ê', 'õ'],
+  },
+  // Complete the syllable set (one syllable hidden from the full set shown in the lesson)
+  ...syllableSets.map(({ c, syllables }, i) => {
+    const missingIndex = i % syllables.length;
+    const answer = syllables[missingIndex];
+    const shown = syllables.filter((_, idx) => idx !== missingIndex);
     const sameVowelElsewhere = consonants
       .filter((other) => other !== c)
-      .map((other) => buildSyllables(other)[i % syllables.length]);
+      .map((other) => buildSyllables(other)[missingIndex]);
+    const label = c.endsWith("'") ? `${c}a` : c;
     return {
-      question: `Which of these is the "${answer}" syllable?`,
+      prompt: `The "${label}" syllable set`,
+      question: `Which syllable completes this set: ${shown.join(', ')}?`,
       answer,
       pool: [...syllables, ...sameVowelElsewhere],
     };
   }),
+  // Syllables that cannot exist in Kikuyu (impossible consonants)
+  ...['la', 'da', 'fa', 'pa', 'sa', 'va'].map((fake) => ({
+    prompt: 'Know the syllables',
+    question: 'Which of these syllables is NOT in the Kikuyu alphabet?',
+    answer: fake,
+    pool: allSyllables,
+  })),
+  // Circumflex syllables vs plain ones
+  ...([
+    ['bû', 0],
+    ['rî', 5],
+    ['thû', 15],
+  ] as const).map(([answer, setIndex]) => {
+    const plain = syllableSets[setIndex].syllables.filter((s) => !/[îû]/.test(s));
+    const plainMb = buildSyllables('mb').filter((s) => !/[îû]/.test(s));
+    return {
+      prompt: 'Circumflex vowels',
+      question: 'Which of these syllables uses a circumflex vowel (ˆ)?',
+      answer,
+      pool: [...plain, ...plainMb],
+    };
+  }),
+  {
+    prompt: "The ng'a rule",
+    question: "ng'a keeps its base and only changes the final vowel. Which of these is NOT a real ng'a syllable?",
+    answer: "ng'ê",
+    pool: buildSyllables("ng'a"),
+  },
 ];
 
 function pickDistractors(correct: string, pool: string[], count: number): string[] {
@@ -158,6 +212,7 @@ export const kikuyuAlphabetQuiz: AlphabetQuiz[] = quizSamples.map((sample, idx) 
     id: `quiz-kika-${idx + 1}`,
     lessonId: LESSON_ID,
     question: sample.question,
+    prompt: sample.prompt,
     options: {
       kalenjin: distractors[0] ?? '',
       kikuyu: sample.answer,
