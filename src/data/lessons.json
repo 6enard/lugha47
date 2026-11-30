@@ -80,6 +80,21 @@
       "orderIndex": 1
     },
     {
+      "id": "content-l1-2",
+      "lessonId": "lesson-1",
+      "section": "conversation",
+      "speaker": "Chelimo",
+      "kalenjin": "Eh ami komye, kikurenen ngo?",
+      "kikuyu": "",
+      "luo": "",
+      "kamba": "",
+      "luhya": "",
+      "gusii": "",
+      "somali": "",
+      "english": "Yes I'm well, what is your name?",
+      "orderIndex": 2
+    },
+    {
       "id": "content-l1-3",
       "lessonId": "lesson-1",
       "section": "conversation",
@@ -92,9 +107,23 @@
       "gusii": "",
       "somali": "",
       "english": "Me, my name is Kiprono",
-      "orderIndex": 2
+      "orderIndex": 3
     },
-
+    {
+      "id": "content-l1-4",
+      "lessonId": "lesson-1",
+      "section": "conversation",
+      "speaker": "Chelimo",
+      "kalenjin": "Eh Kiprono, mwa?",
+      "kikuyu": "",
+      "luo": "",
+      "kamba": "",
+      "luhya": "",
+      "gusii": "",
+      "somali": "",
+      "english": "Ah yes Kiprono, what's up?",
+      "orderIndex": 4
+    },
     {
       "id": "content-l1-5",
       "lessonId": "lesson-1",
@@ -108,9 +137,23 @@
       "gusii": "",
       "somali": "",
       "english": "Not much, well goodbye see you later",
-      "orderIndex": 3
+      "orderIndex": 5
     },
-
+    {
+      "id": "content-l1-6",
+      "lessonId": "lesson-1",
+      "section": "conversation",
+      "speaker": "Chelimo",
+      "kalenjin": "Sasawa ngetuye karon",
+      "kikuyu": "",
+      "luo": "",
+      "kamba": "",
+      "luhya": "",
+      "gusii": "",
+      "somali": "",
+      "english": "Ok see you tomorrow",
+      "orderIndex": 6
+    },
     {
       "id": "content-l1-7",
       "lessonId": "lesson-1",
@@ -657,6 +700,21 @@
         "somali": "Saisere"
       },
       "orderIndex": 13
+    },
+    {
+      "id": "quiz-1-14",
+      "lessonId": "lesson-1",
+      "question": "In the conversation, how did Chelimo ask Kiprono's name?",
+      "options": {
+        "kalenjin": "Kikurenen ngo?",
+        "kikuyu": "Iyamune",
+        "luo": "Ka kararan",
+        "kamba": "Ru komye",
+        "luhya": "Mami ngal",
+        "gusii": "Ngetuye sait age",
+        "somali": "Sigetuye"
+      },
+      "orderIndex": 14
     },
     {
       "id": "quiz-2-1",
