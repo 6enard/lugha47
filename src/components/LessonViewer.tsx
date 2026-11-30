@@ -17,6 +17,8 @@ import { AlphabetView } from './AlphabetView';
 import { ScreenHeader } from './ui';
 import { getExercisesForLesson, SentenceExercise } from '../data/sentences';
 import { useAuth } from '../contexts/AuthContext';
+import { PronunciationStudio } from './PronunciationStudio';
+import { kalenjinConversationAudio, kalenjinWordAudio } from '../lib/audio';
 
 interface LessonViewerProps {
   languageId: string;
@@ -202,9 +204,11 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
     const tableRows = selectedLesson.content.filter((c) => c.section === 'table');
 
     if (hasSections) {
-      const totalSteps = conversationTurns.length + (tableRows.length > 0 ? 1 : 0);
+      const hasFullConversation = conversationTurns.length > 0;
+      const totalSteps = conversationTurns.length + (hasFullConversation ? 1 : 0) + (tableRows.length > 0 ? 1 : 0);
       const isConversationStep = sectionStep < conversationTurns.length;
-      const isTableStep = !isConversationStep && tableRows.length > 0;
+      const isFullConversationStep = !isConversationStep && hasFullConversation && sectionStep === conversationTurns.length;
+      const isTableStep = !isConversationStep && !isFullConversationStep && tableRows.length > 0;
       const isLastStep = sectionStep === totalSteps - 1;
 
       const currentTurn = isConversationStep ? conversationTurns[sectionStep] : null;
@@ -291,27 +295,66 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
                 </div>
               </div>
 
-              {/* Audio + record row (placeholder for future voice recording) */}
-              <div className="mt-4 flex flex-wrap items-center gap-3">
-                <button
-                  type="button"
-                  className="btn btn-secondary px-4 py-2.5 flex items-center gap-2"
-                  title="Listen to the correct pronunciation (coming soon)"
-                >
-                  <FontAwesomeIcon icon={faVolumeHigh} className="text-base text-forest-600" />
-                  <span className="text-sm">Listen</span>
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-secondary px-4 py-2.5 flex items-center gap-2"
-                  title="Record your voice and compare (coming soon)"
-                >
-                  <FontAwesomeIcon icon={faMicrophone} className="text-base text-lake-600" />
-                  <span className="text-sm">Record</span>
-                </button>
-                <span className="text-xs text-ink-400">
-                  Voice recording coming soon — practice saying the line out loud.
-                </span>
+              {/* Listen / record / compare for this line */}
+              <div className="mt-4">
+                <PronunciationStudio
+                  audioSrc={languageId === 'kalenjin' ? kalenjinConversationAudio(sectionStep + 1) : undefined}
+                />
+              </div>
+            </div>
+          )}
+
+          {/* Full conversation read-through step */}
+          {isFullConversationStep && (
+            <div>
+              <h3 className="text-lg font-bold text-ink-900 mb-1 flex items-center gap-2">
+                <FontAwesomeIcon icon={faVolumeHigh} className="text-forest-600" />
+                Full Conversation
+              </h3>
+              <p className="text-sm text-ink-500 mb-4">
+                The complete greeting between Kiprono and Chelimo, read aloud. Listen, then record
+                yourself reading the whole conversation and compare.
+              </p>
+
+              <div className="card p-5 md:p-6 space-y-3">
+                {conversationTurns.map((turn, idx) => {
+                  const turnIsLeft = (turn.orderIndex % 2) === 1;
+                  return (
+                    <div key={turn.id} className={`flex gap-3 ${turnIsLeft ? 'justify-start' : 'justify-end'}`}>
+                      {turnIsLeft && (
+                        <div className="flex-shrink-0 w-8 h-8 bg-forest-500 rounded-lg flex items-center justify-center">
+                          <span className="text-white font-bold text-xs">K</span>
+                        </div>
+                      )}
+                      <div
+                        className={`max-w-[80%] rounded-2xl px-4 py-3 ${
+                          turnIsLeft ? 'bg-white border border-gray-200' : 'bg-forest-500 text-white'
+                        }`}
+                      >
+                        <p className={`text-xs font-bold uppercase tracking-wider mb-1 ${
+                          turnIsLeft ? 'text-forest-700' : 'text-white/70'
+                        }`}>
+                          {turn.speaker}
+                        </p>
+                        <p className="text-base font-bold leading-tight">{getLanguageWord(turn)}</p>
+                        <p className={`text-sm ${turnIsLeft ? 'text-ink-500' : 'text-white/80'}`}>
+                          {turn.english}
+                        </p>
+                      </div>
+                      {!turnIsLeft && (
+                        <div className="flex-shrink-0 w-8 h-8 bg-lake-500 rounded-lg flex items-center justify-center">
+                          <span className="text-white font-bold text-xs">C</span>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="mt-4">
+                <PronunciationStudio
+                  audioSrc={languageId === 'kalenjin' ? kalenjinConversationAudio(conversationTurns.length + 1) : undefined}
+                />
               </div>
             </div>
           )}
@@ -334,6 +377,7 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
                         <th className="px-4 py-3 text-xs font-bold uppercase tracking-wider w-12">#</th>
                         <th className="px-4 py-3 text-xs font-bold uppercase tracking-wider">{getLanguageName(languageId)}</th>
                         <th className="px-4 py-3 text-xs font-bold uppercase tracking-wider">English</th>
+                        <th className="px-4 py-3 text-xs font-bold uppercase tracking-wider">Pronounce</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -345,6 +389,16 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
                           <td className="px-4 py-3 text-sm font-bold text-ink-400">{idx + 1}</td>
                           <td className="px-4 py-3 text-base font-bold lang-font">{getLanguageWord(row)}</td>
                           <td className="px-4 py-3 text-base text-ink-700">{row.english}</td>
+                          <td className="px-4 py-2">
+                            {languageId === 'kalenjin' ? (
+                              <PronunciationStudio
+                                variant="compact"
+                                audioSrc={kalenjinWordAudio(getLanguageWord(row))}
+                              />
+                            ) : (
+                              <span className="text-xs text-ink-300">—</span>
+                            )}
+                          </td>
                         </tr>
                       ))}
                     </tbody>
