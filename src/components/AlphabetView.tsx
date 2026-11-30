@@ -97,7 +97,7 @@ export function AlphabetView({ title, description, content, onBack, onStartQuiz 
           key={item.id}
           className={`rounded-xl border-2 ${styles.tile} transition-all duration-200 hover:scale-105 hover:shadow-md aspect-square flex flex-col items-center justify-center group`}
         >
-          <span className="lang-font text-2xl md:text-3xl font-bold text-ink-900 mb-1">{item.kikuyu}</span>
+          <span className="lang-font text-2xl md:text-3xl font-bold mb-1">{item.kikuyu}</span>
           <button
             type="button"
             className="opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center w-7 h-7 rounded-full bg-gray-100 hover:bg-forest-50"

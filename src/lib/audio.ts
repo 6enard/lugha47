@@ -7,11 +7,13 @@ export function kalenjinConversationAudio(lineNumber: number): string {
 }
 
 // Word audio named after the Kalenjin phrase with underscores, e.g. "iyamune.m4a".
-// Uses the first variant of phrases like "Ru komye / Rune tala" and drops parenthetical notes.
+// Punctuation like "?" or "." is dropped (files are named without it), and the first
+// variant of phrases like "Ru komye / Rune tala" is used.
 export function kalenjinWordAudio(phrase: string): string {
   const name = phrase
     .split('/')[0]
     .replace(/\([^)]*\)/g, '')
+    .replace(/[^\p{L}\p{N}\s]/gu, '')
     .trim()
     .toLowerCase()
     .replace(/\s+/g, '_');
