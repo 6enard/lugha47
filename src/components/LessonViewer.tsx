@@ -270,7 +270,7 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
                       <p className="text-lg md:text-xl font-bold leading-tight mb-1">
                         {currentTurn.english}
                       </p>
-                      <p className={`text-sm ${isLeftTurn ? 'text-ink-400' : 'text-white/80'}`}>
+                      <p className={`lang-font text-lg md:text-xl font-bold leading-tight mb-1 ${isLeftTurn ? '' : '!text-white'}`}>
                         {getLanguageWord(currentTurn)}
                       </p>
                     </div>
@@ -335,7 +335,7 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
                           className={idx % 2 === 0 ? 'bg-white' : 'bg-gray-50/60'}
                         >
                           <td className="px-4 py-3 text-sm font-bold text-ink-400">{idx + 1}</td>
-                          <td className="px-4 py-3 text-base font-bold text-ink-900">{getLanguageWord(row)}</td>
+                          <td className="px-4 py-3 text-base font-bold lang-font">{getLanguageWord(row)}</td>
                           <td className="px-4 py-3 text-base text-ink-700">{row.english}</td>
                         </tr>
                       ))}
@@ -448,7 +448,7 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
               <p className="text-xs font-bold text-forest-600 uppercase tracking-widest mb-3">
                 {getLanguageName(languageId)}
               </p>
-              <p className="text-4xl md:text-5xl font-bold text-ink-900 leading-tight">
+              <p className="lang-font text-4xl md:text-5xl font-bold leading-tight">
                 {getLanguageWord(currentCard)}
               </p>
             </div>

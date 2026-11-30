@@ -66,6 +66,11 @@
   .text-balance {
     text-wrap: balance;
   }
+  /* Distinct look for ethnic-language text vs English */
+  .lang-font {
+    font-family: 'Merriweather', Georgia, serif;
+    color: #245c28; /* forest-700 */
+  }
 }
 
 /* Screen enter animation */

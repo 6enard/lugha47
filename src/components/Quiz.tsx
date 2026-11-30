@@ -174,7 +174,7 @@ export function Quiz({ questions, languageId, onComplete, onRetry, onBackToLesso
                 className={buttonClass}
               >
                 <div className="flex items-center justify-between">
-                  <span>{translation}</span>
+                  <span className="lang-font">{translation}</span>
                   {isAnswered && isSelected && isCorrect && (
                     <FontAwesomeIcon icon={faCheckCircle} className="text-xl text-forest-600" />
                   )}

@@ -41,11 +41,14 @@ export interface AlphabetQuiz {
 const LESSON_ID = 'kikuyu-alphabet';
 
 const consonants = ['b', 'c', 'g', 'h', 'm', 'r', 'w', 'k', 'n', 't', 'y', 'mb', 'nd', 'ny', "ng'a", 'th', 'mw'];
-const vowels = ['a', 'e', 'i', 'o', 'u', 'î', 'û'];
+const baseVowels = ['a', 'e', 'i', 'o', 'u'];
+const vowels = [...baseVowels, 'î', 'û'];
 const letters = ['A', 'B', 'C', 'G', 'H', 'K', 'M', 'N', 'R', 'T', 'W', 'Y'];
 
 function buildSyllables(consonant: string): string[] {
-  return vowels.map((v) => `${consonant}${v}`);
+  // For combos like ng'a, only the final vowel changes: ng'a, ng'e, ng'i, ng'o, ng'u
+  const base = consonant.replace(/[aeiou]$/, '');
+  return baseVowels.map((v) => `${base}${v}`);
 }
 
 const empty = { kalenjin: '', luo: '', kamba: '', luhya: '', gusii: '', somali: '' };
@@ -106,51 +109,63 @@ export const kikuyuAlphabetContent: AlphabetContent[] = (() => {
   return rows;
 })();
 
-const distractorPool = [
-  ...letters.map((l) => l.toLowerCase()),
-  ...vowels,
-  ...consonants.flatMap((c) => buildSyllables(c)),
+interface QuizSample {
+  question: string;
+  answer: string;
+  pool: string[];
+}
+
+const quizSamples: QuizSample[] = [
+  ...['A', 'C', 'M', 'T'].map((l) => ({
+    question: `Which of these is the letter ${l}?`,
+    answer: l,
+    pool: letters,
+  })),
+  ...['a', 'î', 'û'].map((v) => ({
+    question: `Which of these is the vowel ${v}?`,
+    answer: v,
+    pool: vowels,
+  })),
+  ...consonants.map((c, i) => {
+    const syllables = buildSyllables(c);
+    const answer = syllables[i % syllables.length];
+    const sameVowelElsewhere = consonants
+      .filter((other) => other !== c)
+      .map((other) => buildSyllables(other)[i % syllables.length]);
+    return {
+      question: `Which of these is the "${answer}" syllable?`,
+      answer,
+      pool: [...syllables, ...sameVowelElsewhere],
+    };
+  }),
 ];
 
-function pickDistractors(correct: string, count: number): string[] {
-  const pool = distractorPool.filter((d) => d !== correct);
+function pickDistractors(correct: string, pool: string[], count: number): string[] {
+  const candidates = pool.filter((d) => d !== correct);
+  const unique = Array.from(new Set(candidates));
+  if (unique.length <= count) return unique;
+  const step = unique.length / count;
   const picked: string[] = [];
-  let i = Math.floor(Math.random() * pool.length);
-  while (picked.length < count) {
-    const candidate = pool[i % pool.length];
-    if (!picked.includes(candidate)) picked.push(candidate);
-    i += 3;
+  for (let i = 0; i < count; i++) {
+    picked.push(unique[Math.floor(i * step)]);
   }
   return picked;
 }
 
-const quizSamples: { question: string; answer: string }[] = [
-  { question: 'Letter A', answer: 'A' },
-  { question: 'Letter K', answer: 'K' },
-  { question: 'Vowel a', answer: 'a' },
-  { question: 'Vowel î', answer: 'î' },
-  { question: 'Syllable ba', answer: 'ba' },
-  { question: 'Syllable ma', answer: 'ma' },
-  { question: 'Syllable ka', answer: 'ka' },
-  { question: 'Syllable mba', answer: 'mba' },
-  { question: "Syllable ng'a", answer: "ng'a" },
-  { question: 'Syllable tha', answer: 'tha' },
-];
-
 export const kikuyuAlphabetQuiz: AlphabetQuiz[] = quizSamples.map((sample, idx) => {
-  const distractors = pickDistractors(sample.answer, 6);
+  const distractors = pickDistractors(sample.answer, sample.pool, 6);
   return {
     id: `quiz-kika-${idx + 1}`,
     lessonId: LESSON_ID,
     question: sample.question,
     options: {
-      kalenjin: distractors[0],
+      kalenjin: distractors[0] ?? '',
       kikuyu: sample.answer,
-      luo: distractors[1],
-      kamba: distractors[2],
-      luhya: distractors[3],
-      gusii: distractors[4],
-      somali: distractors[5],
+      luo: distractors[1] ?? '',
+      kamba: distractors[2] ?? '',
+      luhya: distractors[3] ?? '',
+      gusii: distractors[4] ?? '',
+      somali: distractors[5] ?? '',
     },
     orderIndex: idx + 1,
   };

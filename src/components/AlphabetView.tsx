@@ -56,19 +56,23 @@ function buildSteps(content: LessonContent[]): Step[] {
     steps.push({ id: 'vowels', label: 'Vowels', kind: 'vowel', items: vowels });
   }
 
+  // Consonant is the syllable minus its trailing vowel (e.g. "ng'a" -> "ng'")
+  const getConsonant = (s: LessonContent) => s.kikuyu.replace(/[aeiou]$/, '');
+
   const seenConsonants: string[] = [];
   for (const item of syllables) {
-    const consonant = item.english.replace(/^Syllable /, '');
+    const consonant = getConsonant(item);
     if (!seenConsonants.includes(consonant)) {
       seenConsonants.push(consonant);
     }
   }
   for (const consonant of seenConsonants) {
-    const group = syllables.filter((s) => s.english.replace(/^Syllable /, '') === consonant);
+    const group = syllables.filter((s) => getConsonant(s) === consonant);
     if (group.length > 0) {
+      const label = consonant.endsWith("'") ? `${consonant}a` : consonant;
       steps.push({
         id: `syllables-${consonant}`,
-        label: `${consonant} syllables`,
+        label: `${label} syllables`,
         kind: 'syllable',
         items: group,
       });
@@ -92,7 +96,7 @@ export function AlphabetView({ title, description, content, onBack, onStartQuiz 
           key={item.id}
           className={`rounded-xl border-2 ${styles.tile} transition-all duration-200 hover:scale-105 hover:shadow-md aspect-square flex flex-col items-center justify-center group`}
         >
-          <span className="text-2xl md:text-3xl font-bold text-ink-900 mb-1">{item.kikuyu}</span>
+          <span className="lang-font text-2xl md:text-3xl font-bold text-ink-900 mb-1">{item.kikuyu}</span>
           <button
             type="button"
             className="opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center w-7 h-7 rounded-full bg-gray-100 hover:bg-forest-50"
@@ -141,7 +145,7 @@ export function AlphabetView({ title, description, content, onBack, onStartQuiz 
       <p className="text-sm text-ink-500 mb-4 leading-relaxed">
         {currentStep.kind === 'letter' && 'These are the consonants and letters of the Kikuyu alphabet. Tap a letter to hear its pronunciation.'}
         {currentStep.kind === 'vowel' && 'Kikuyu has seven vowels, including two special vowel sounds (î and û). Tap a vowel to hear its pronunciation.'}
-        {currentStep.kind === 'syllable' && 'Each consonant combines with every vowel to form syllables. Tap a syllable to hear its pronunciation.'}
+        {currentStep.kind === 'syllable' && 'Each consonant combines with the five vowels to form a full set of syllables. For ng’a, only the final vowel changes: ng’a, ng’e, ng’i, ng’o, ng’u.'}
       </p>
 
       {/* Tiles */}
