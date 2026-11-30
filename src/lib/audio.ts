@@ -1,18 +1,19 @@
 const AUDIO_BASE = '/audio';
 
-// Per-line conversation audio: "kalenjin conversation 1.m4a" ... "kalenjin conversation 7.m4a",
+// Per-line conversation audio: "kalenjin_conversation_1.m4a" ... "kalenjin_conversation_7.m4a",
 // where the last file is the full conversation read-through.
 export function kalenjinConversationAudio(lineNumber: number): string {
-  return `${AUDIO_BASE}/${encodeURIComponent(`kalenjin conversation ${lineNumber}`)}.m4a`;
+  return `${AUDIO_BASE}/kalenjin_conversation_${lineNumber}.m4a`;
 }
 
-// Word audio named after the Kalenjin phrase, e.g. "iyamune.m4a".
+// Word audio named after the Kalenjin phrase with underscores, e.g. "iyamune.m4a".
 // Uses the first variant of phrases like "Ru komye / Rune tala" and drops parenthetical notes.
 export function kalenjinWordAudio(phrase: string): string {
   const name = phrase
     .split('/')[0]
     .replace(/\([^)]*\)/g, '')
     .trim()
-    .toLowerCase();
-  return `${AUDIO_BASE}/${encodeURIComponent(name)}.m4a`;
+    .toLowerCase()
+    .replace(/\s+/g, '_');
+  return `${AUDIO_BASE}/${name}.m4a`;
 }
