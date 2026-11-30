@@ -9,7 +9,7 @@ import staticData from '../data/lessons.json';
 
 const SEED_FLAG_KEY = 'lugha47_seeded';
 const SEED_VERSION_KEY = 'lugha47_seed_version';
-const CURRENT_SEED_VERSION = '5';
+const CURRENT_SEED_VERSION = '6';
 
 export async function seedFirestoreIfEmpty(): Promise<void> {
   if (sessionStorage.getItem(SEED_FLAG_KEY) && sessionStorage.getItem(SEED_VERSION_KEY) === CURRENT_SEED_VERSION) {
@@ -22,6 +22,30 @@ export async function seedFirestoreIfEmpty(): Promise<void> {
 
     if (languagesSnap.empty || isNewSeed) {
       console.log(isNewSeed ? 'Re-syncing Firestore with updated data...' : 'Firestore is empty — seeding from static data...');
+
+      const collections = ['languages', 'lessons', 'lessonContent', 'quizQuestions'] as const;
+      const validIds: Record<string, Set<string>> = {
+        languages: new Set(staticData.languages.map((l) => l.id)),
+        lessons: new Set(staticData.lessons.map((l) => l.id)),
+        lessonContent: new Set(staticData.lessonContent.map((c) => c.id)),
+        quizQuestions: new Set((staticData.quizQuestions || []).map((q) => q.id)),
+      };
+
+      // Delete stale items that no longer exist in the static data
+      for (const coll of collections) {
+        const snap = await getDocs(collection(db, coll));
+        const stale: string[] = [];
+        snap.forEach((d) => {
+          if (!validIds[coll].has(d.id)) stale.push(d.id);
+        });
+        for (let i = 0; i < stale.length; i += 450) {
+          const batch = writeBatch(db);
+          for (const id of stale.slice(i, i + 450)) {
+            batch.delete(doc(db, coll, id));
+          }
+          await batch.commit();
+        }
+      }
 
       // Write in batches of 450 (Firestore batch limit is 500)
       const allItems = [
