@@ -9,7 +9,7 @@ import staticData from '../data/lessons.json';
 
 const SEED_FLAG_KEY = 'lugha47_seeded';
 const SEED_VERSION_KEY = 'lugha47_seed_version';
-const CURRENT_SEED_VERSION = '4';
+const CURRENT_SEED_VERSION = '5';
 
 export async function seedFirestoreIfEmpty(): Promise<void> {
   if (sessionStorage.getItem(SEED_FLAG_KEY) && sessionStorage.getItem(SEED_VERSION_KEY) === CURRENT_SEED_VERSION) {

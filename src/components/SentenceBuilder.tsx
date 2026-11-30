@@ -30,7 +30,8 @@ export function SentenceBuilder({ exercises, languageId, onComplete, onBack }: S
 
   const initBlocks = useCallback(() => {
     if (!currentExercise) return;
-    const blocks = currentExercise.blocks[languageId as LanguageId];
+    const langBlocks = currentExercise.blocks[languageId as LanguageId];
+    const blocks = langBlocks.length > 0 ? langBlocks : currentExercise.blocks.kalenjin;
     setAvailableBlocks(shuffle(blocks));
     setPlacedBlocks([]);
     setCheckResult(null);
@@ -54,7 +55,8 @@ export function SentenceBuilder({ exercises, languageId, onComplete, onBack }: S
   };
 
   const handleCheck = () => {
-    const correctOrder = currentExercise.correctOrder[languageId as LanguageId];
+    const langOrder = currentExercise.correctOrder[languageId as LanguageId];
+    const correctOrder = langOrder.length > 0 ? langOrder : currentExercise.correctOrder.kalenjin;
     const placedIds = placedBlocks.map((b) => b.id);
     const isCorrect = placedIds.length === correctOrder.length &&
       placedIds.every((id, i) => id === correctOrder[i]);
