@@ -6,17 +6,41 @@ import {
   faVolumeHigh,
 } from '@fortawesome/free-solid-svg-icons';
 import { useEffect, useRef, useState } from 'react';
+import type { WordVariant } from '../lib/audio';
 
 interface PronunciationStudioProps {
   /** URL of the native-speaker audio file. Omit for record-only practice. */
   audioSrc?: string;
+  /** Multiple synonym pronunciations for the same phrase; one Listen button per available file. */
+  variants?: WordVariant[];
   variant?: 'full' | 'compact';
 }
 
-export function PronunciationStudio({ audioSrc, variant = 'full' }: PronunciationStudioProps) {
+function probeAudio(src: string): Promise<boolean> {
+  return new Promise((resolve) => {
+    const audio = document.createElement('audio');
+    audio.preload = 'metadata';
+    let settled = false;
+    const done = (ok: boolean) => {
+      if (settled) return;
+      settled = true;
+      audio.removeAttribute('src');
+      resolve(ok);
+    };
+    audio.onloadedmetadata = () => done(true);
+    audio.onerror = () => done(false);
+    setTimeout(() => done(false), 5000);
+    audio.src = src;
+  });
+}
+
+export function PronunciationStudio({ audioSrc, variants, variant = 'full' }: PronunciationStudioProps) {
   const compact = variant === 'compact';
+  const multi = !!variants && variants.length > 1;
 
   const [nativeError, setNativeError] = useState(false);
+  const [availability, setAvailability] = useState<boolean[] | null>(multi ? null : null);
+  const [activeVariant, setActiveVariant] = useState(0);
   const [isRecording, setIsRecording] = useState(false);
   const [recordError, setRecordError] = useState<string | null>(null);
   const [recordedUrl, setRecordedUrl] = useState<string | null>(null);
@@ -29,9 +53,30 @@ export function PronunciationStudio({ audioSrc, variant = 'full' }: Pronunciatio
   const chunksRef = useRef<Blob[]>([]);
   const recordedUrlRef = useRef<string | null>(null);
 
+  const sources: { label: string; src: string }[] = multi
+    ? variants!
+    : audioSrc
+      ? [{ label: 'Listen', src: audioSrc }]
+      : [];
+
+  const sourcesKey = sources.map((s) => s.src).join('|');
+
   useEffect(() => {
     setNativeError(false);
-  }, [audioSrc]);
+    setActiveVariant(0);
+    if (!multi) setAvailability(null);
+  }, [sourcesKey]);
+
+  useEffect(() => {
+    if (!multi) return;
+    let cancelled = false;
+    Promise.all(sources.map((s) => probeAudio(s.src))).then((res) => {
+      if (!cancelled) setAvailability(res);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [sourcesKey]);
 
   useEffect(
     () => () => {
@@ -63,9 +108,11 @@ export function PronunciationStudio({ audioSrc, variant = 'full' }: Pronunciatio
     });
   };
 
-  const handleListen = () => {
-    if (!audioSrc) return;
-    playAudio(audioSrc, 'native');
+  const handleListen = (idx: number) => {
+    const src = sources[idx]?.src;
+    if (!src) return;
+    setActiveVariant(idx);
+    playAudio(src, 'native');
   };
 
   const handlePlayMine = () => {
@@ -74,8 +121,9 @@ export function PronunciationStudio({ audioSrc, variant = 'full' }: Pronunciatio
   };
 
   const handleCompare = () => {
-    if (!audioSrc || !recordedUrl) return;
-    playAudio(audioSrc, 'native', () => playAudio(recordedUrl, 'mine'));
+    const src = sources[activeVariant]?.src;
+    if (!src || !recordedUrl) return;
+    playAudio(src, 'native', () => playAudio(recordedUrl, 'mine'));
   };
 
   const startRecording = async () => {
@@ -111,23 +159,38 @@ export function PronunciationStudio({ audioSrc, variant = 'full' }: Pronunciatio
     recorderRef.current?.stop();
   };
 
-  const listenBtn = (
+  const availableSources = multi
+    ? sources.map((s, i) => ({ ...s, available: availability?.[i] ?? false }))
+    : sources.map((s) => ({ ...s, available: !nativeError }));
+
+  const anyAvailable = multi ? (availability?.some(Boolean) ?? false) : !nativeError;
+  const probing = multi && availability === null;
+
+  const listenButtons = availableSources.map((s, idx) => (
     <button
+      key={s.src}
       type="button"
-      onClick={handleListen}
-      disabled={!audioSrc || nativeError}
-      title={nativeError ? 'Audio file not added yet' : 'Listen to the correct pronunciation'}
+      onClick={() => handleListen(idx)}
+      disabled={probing || !s.available}
+      title={
+        probing
+          ? 'Checking for audio…'
+          : s.available
+            ? `Listen to "${s.label}"`
+            : 'Audio file not added yet'
+      }
       className={`btn btn-secondary flex items-center gap-2 ${
         compact ? 'px-3 py-2 text-sm' : 'px-4 py-2.5'
-      } ${playing === 'native' ? 'ring-2 ring-forest-300' : ''}`}
+      } ${playing === 'native' && activeVariant === idx ? 'ring-2 ring-forest-300' : ''}`}
     >
-      <FontAwesomeIcon
-        icon={faVolumeHigh}
-        className={`text-base ${compact ? 'text-forest-600' : 'text-forest-600'}`}
-      />
-      {!compact && <span className="text-sm">Listen</span>}
+      <FontAwesomeIcon icon={faVolumeHigh} className="text-base text-forest-600" />
+      {multi ? (
+        <span className="text-xs">{s.label}</span>
+      ) : (
+        !compact && <span className="text-sm">Listen</span>
+      )}
     </button>
-  );
+  ));
 
   const recordBtn = (
     <button
@@ -165,7 +228,7 @@ export function PronunciationStudio({ audioSrc, variant = 'full' }: Pronunciatio
   ) : null;
 
   const compareBtn =
-    recordedUrl && audioSrc && !nativeError ? (
+    recordedUrl && anyAvailable ? (
       <button
         type="button"
         onClick={handleCompare}
@@ -181,8 +244,10 @@ export function PronunciationStudio({ audioSrc, variant = 'full' }: Pronunciatio
     <span className="text-xs font-semibold text-kanga-600">Recording… tap again to stop</span>
   ) : recordError ? (
     <span className="text-xs text-kanga-600">{recordError}</span>
-  ) : nativeError && audioSrc ? (
-    <span className="text-xs text-ink-400">Audio not added yet</span>
+  ) : !anyAvailable ? (
+    multi && probing ? null : (
+      <span className="text-xs text-ink-400">Audio not added yet</span>
+    )
   ) : recordedUrl ? (
     <span className="text-xs text-ink-400">Play yourself back, or compare with the original.</span>
   ) : compact ? null : (
@@ -192,7 +257,7 @@ export function PronunciationStudio({ audioSrc, variant = 'full' }: Pronunciatio
   if (compact) {
     return (
       <div className="flex flex-wrap items-center gap-2">
-        {listenBtn}
+        {listenButtons}
         {recordBtn}
         {mineBtn}
         {compareBtn}
@@ -204,7 +269,7 @@ export function PronunciationStudio({ audioSrc, variant = 'full' }: Pronunciatio
   return (
     <div className="card p-5">
       <div className="flex flex-wrap items-center gap-3">
-        {listenBtn}
+        {listenButtons}
         {recordBtn}
         {mineBtn}
         {compareBtn}

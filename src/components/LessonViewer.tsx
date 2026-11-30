@@ -18,7 +18,7 @@ import { ScreenHeader } from './ui';
 import { getExercisesForLesson, SentenceExercise } from '../data/sentences';
 import { useAuth } from '../contexts/AuthContext';
 import { PronunciationStudio } from './PronunciationStudio';
-import { kalenjinConversationAudio, kalenjinWordAudio } from '../lib/audio';
+import { kalenjinConversationAudio, kalenjinWordVariants } from '../lib/audio';
 
 interface LessonViewerProps {
   languageId: string;
@@ -393,7 +393,7 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
                             {languageId === 'kalenjin' ? (
                               <PronunciationStudio
                                 variant="compact"
-                                audioSrc={kalenjinWordAudio(getLanguageWord(row))}
+                                variants={kalenjinWordVariants(getLanguageWord(row))}
                               />
                             ) : (
                               <span className="text-xs text-ink-300">—</span>

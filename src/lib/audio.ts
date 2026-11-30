@@ -6,16 +6,28 @@ export function kalenjinConversationAudio(lineNumber: number): string {
   return `${AUDIO_BASE}/kalenjin_conversation_${lineNumber}.m4a`;
 }
 
-// Word audio named after the Kalenjin phrase with underscores, e.g. "iyamune.m4a".
-// Punctuation like "?" or "." is dropped (files are named without it), and the first
-// variant of phrases like "Ru komye / Rune tala" is used.
-export function kalenjinWordAudio(phrase: string): string {
-  const name = phrase
-    .split('/')[0]
-    .replace(/\([^)]*\)/g, '')
+export interface WordVariant {
+  label: string;
+  src: string;
+}
+
+// One audio entry per synonym variant, e.g. "Ichamegei / Imi komye" yields
+// two entries so both pronunciations can be offered when files exist.
+// File names drop punctuation (files are named without it) and use underscores.
+function cleanVariantName(phrase: string): { label: string; file: string } {
+  const noParens = phrase.replace(/\([^)]*\)/g, '').trim();
+  const file = noParens
     .replace(/[^\p{L}\p{N}\s]/gu, '')
     .trim()
     .toLowerCase()
     .replace(/\s+/g, '_');
-  return `${AUDIO_BASE}/${name}.m4a`;
+  return { label: noParens, file };
+}
+
+export function kalenjinWordVariants(phrase: string): WordVariant[] {
+  return phrase
+    .split('/')
+    .map((p) => cleanVariantName(p))
+    .filter((v) => v.file.length > 0)
+    .map((v) => ({ label: v.label, src: `${AUDIO_BASE}/${v.file}.m4a` }));
 }
