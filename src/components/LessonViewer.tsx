@@ -13,6 +13,7 @@ import { getLessons, getLessonContent, getQuizQuestions, saveQuizResult, saveUse
 import { Quiz } from './Quiz';
 import { SentenceBuilder } from './SentenceBuilder';
 import { LessonList } from './LessonList';
+import { AlphabetView } from './AlphabetView';
 import { ScreenHeader } from './ui';
 import { getExercisesForLesson, SentenceExercise } from '../data/sentences';
 import { useAuth } from '../contexts/AuthContext';
@@ -183,6 +184,20 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
 
   if (viewMode === 'detail' && selectedLesson) {
     const hasSections = selectedLesson.content.some((c) => c.section);
+    const alphabetRows = selectedLesson.content.filter((c) => c.section === 'alphabet');
+
+    if (alphabetRows.length > 0) {
+      return (
+        <AlphabetView
+          title={selectedLesson.title}
+          description={selectedLesson.description}
+          content={alphabetRows}
+          onBack={() => setViewMode('list')}
+          onStartQuiz={handleStartQuiz}
+        />
+      );
+    }
+
     const conversationTurns = selectedLesson.content.filter((c) => c.section === 'conversation');
     const tableRows = selectedLesson.content.filter((c) => c.section === 'table');
 

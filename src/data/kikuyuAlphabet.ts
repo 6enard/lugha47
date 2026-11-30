@@ -9,7 +9,8 @@ export interface AlphabetLesson {
 export interface AlphabetContent {
   id: string;
   lessonId: string;
-  section: 'table';
+  section: 'alphabet';
+  kind: 'letter' | 'vowel' | 'syllable';
   kalenjin: string;
   kikuyu: string;
   luo: string;
@@ -65,7 +66,8 @@ export const kikuyuAlphabetContent: AlphabetContent[] = (() => {
     rows.push({
       id: `content-kika-letter-${letter.toLowerCase()}`,
       lessonId: LESSON_ID,
-      section: 'table',
+      section: 'alphabet',
+      kind: 'letter',
       kikuyu: letter,
       english: `Letter ${letter}`,
       orderIndex: order++,
@@ -77,7 +79,8 @@ export const kikuyuAlphabetContent: AlphabetContent[] = (() => {
     rows.push({
       id: `content-kika-vowel-${vowel.charCodeAt(0)}`,
       lessonId: LESSON_ID,
-      section: 'table',
+      section: 'alphabet',
+      kind: 'vowel',
       kikuyu: vowel,
       english: `Vowel ${vowel}`,
       orderIndex: order++,
@@ -90,7 +93,8 @@ export const kikuyuAlphabetContent: AlphabetContent[] = (() => {
       rows.push({
         id: `content-kika-syllable-${syllable.replace(/[^a-zîû]/gi, '')}-${order}`,
         lessonId: LESSON_ID,
-        section: 'table',
+        section: 'alphabet',
+        kind: 'syllable',
         kikuyu: syllable,
         english: `Syllable ${syllable}`,
         orderIndex: order++,
