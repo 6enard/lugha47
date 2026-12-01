@@ -14,6 +14,7 @@ interface MatchGameProps {
   items: LessonContent[];
   getWord: (card: LessonContent) => string;
   languageId: string;
+  lessonNumber?: number;
 }
 
 type Side = 'phrase' | 'meaning';
@@ -37,7 +38,7 @@ function shuffle<T>(list: T[], seed: number): T[] {
   return arr;
 }
 
-export function MatchGame({ items, getWord, languageId }: MatchGameProps) {
+export function MatchGame({ items, getWord, languageId, lessonNumber }: MatchGameProps) {
   const [selection, setSelection] = useState<string | null>(null);
   const [matchedIds, setMatchedIds] = useState<Set<string>>(new Set());
   const [wrongIds, setWrongIds] = useState<Set<string>>(new Set());
@@ -180,7 +181,7 @@ export function MatchGame({ items, getWord, languageId }: MatchGameProps) {
       return (
         <div key={item.id} className="space-y-1.5">
           {card}
-          <PronunciationStudio variant="compact" variants={kalenjinWordVariants(getWord(item))} />
+          <PronunciationStudio variant="compact" variants={kalenjinWordVariants(getWord(item), { lessonNumber })} />
         </div>
       );
     }

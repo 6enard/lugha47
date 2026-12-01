@@ -1,8 +1,19 @@
 AUDIO FILES
 ===========
-Drop your audio files in this folder (public/audio).
+Audio is organized by language, then by lesson:
 
-Conversation lines and full read-through (lesson 1):
+  audio/
+    kalenjin/
+      lesson-1/   (Basic Greetings)
+      lesson-2/   (Polite Conversations)
+    kikuyu/
+      alphabet/   (alphabet syllable recordings)
+
+Drop new files into the matching language/lesson folder.
+
+KALENJIN - LESSON 1 (Basic Greetings)
+=====================================
+Conversation lines and full read-through:
   kalenjin_conversation_1.m4a  - line 1 (Kiprono: "Imi komye Chelimo?")
   kalenjin_conversation_2.m4a  - line 2 (Chelimo: "Eh ami komye, kikurenen ngo?")
   kalenjin_conversation_3.m4a  - line 3 (Kiprono: "Ane, kekureno Kiprono")
@@ -25,18 +36,11 @@ Translation table words (one file per row, first variant, lowercase, underscores
   ngetuye_karon.m4a    - See you tomorrow
   sigetuye.m4a         - See you soon
 
-Notes:
-- File names are lowercase with underscores between words (e.g. "koiru_komye.m4a").
-- m4a files are supported.
-- A missing file simply shows "Audio not added yet" in the app - no errors.
-
-Still missing:
+Still missing (lesson 1):
   kalenjin_conversation_2.m4a
-  iyamune.m4a
-  ichamegei.m4a
   ka_kararan.m4a
 
-LESSON 2 - Polite Conversations (Kalenjin)
+KALENJIN - LESSON 2 (Polite Conversations)
 ==========================================
 Conversation lines + full read-through:
   kalenjin_l2_conversation_1.m4a - line 1 (Mr Ruto: "Iyamune? Kikurenen ng'o?")
@@ -53,7 +57,15 @@ Translation table words (one file per row, first variant, lowercase, underscores
   kaigai.m4a           - Please
   tarotan.m4a          - Excuse me / Help me
 
-Match-the-pairs section reuses the same file naming as above (kongoi.m4a,
-iyamune.m4a, etc.) plus these lesson 1 files it shares:
-  koiru_komye.m4a, kaune_betut.m4a, ka_kararan.m4a, saisere.m4a,
-  ngetuye_karon.m4a, ichamegei.m4a (for "Imi komye?")
+Match-the-pairs section reuses files from this folder; the shared greeting
+words (iyamune, imi_komye, koiru_komye, kaune_betut, ka_kararan, saisere,
+ngetuye_karon) have been copied here from lesson 1.
+
+Still missing (lesson 2):
+  all kalenjin_l2_conversation_*.m4a files
+  asomin.m4a, kongoi.m4a, otogotin.m4a, oamune.m4a, kaigai.m4a, tarotan.m4a
+
+Notes:
+- File names are lowercase with underscores between words (e.g. "koiru_komye.m4a").
+- m4a files are supported.
+- A missing file simply shows "Audio not added yet" in the app - no errors.

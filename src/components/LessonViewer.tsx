@@ -211,6 +211,7 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
         languageId === 'kalenjin' && selectedLesson.id !== 'lesson-1'
           ? kalenjinLessonConversationAudio(lessonNumber, n)
           : kalenjinConversationAudio(n);
+      const wordAudioOpts = { lessonNumber: lessonNumber || undefined };
       const totalSteps =
         conversationTurns.length +
         (hasFullConversation ? 1 : 0) +
@@ -402,7 +403,7 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
                             {languageId === 'kalenjin' ? (
                               <PronunciationStudio
                                 variant="compact"
-                                variants={kalenjinWordVariants(getLanguageWord(row))}
+                                variants={kalenjinWordVariants(getLanguageWord(row), wordAudioOpts)}
                               />
                             ) : (
                               <span className="text-xs text-ink-300">—</span>
@@ -428,7 +429,7 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
                 Tap a {getLanguageName(languageId)} phrase on the left, then tap its English meaning on the right.
               </p>
               <div className="card p-5 md:p-6">
-                <MatchGame items={matchItems} getWord={getLanguageWord} languageId={languageId} />
+                <MatchGame items={matchItems} getWord={getLanguageWord} languageId={languageId} lessonNumber={lessonNumber || undefined} />
               </div>
             </div>
           )}

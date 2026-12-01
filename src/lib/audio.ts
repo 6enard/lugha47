@@ -1,32 +1,30 @@
 const AUDIO_BASE = '/audio';
 
-// Per-line conversation audio: "kalenjin_conversation_1.m4a" ... "kalenjin_conversation_7.m4a",
-// where the last file is the full conversation read-through.
+// Per-line conversation audio, namespaced by language and lesson:
+//   lesson 1: "kalenjin_conversation_1.m4a" ... "kalenjin_conversation_7.m4a"
+//   lesson 2: "kalenjin_l2_conversation_1.m4a" ... (last file = full read-through)
 export function kalenjinConversationAudio(lineNumber: number): string {
-  return `${AUDIO_BASE}/kalenjin_conversation_${lineNumber}.m4a`;
+  return `${AUDIO_BASE}/kalenjin/lesson-1/kalenjin_conversation_${lineNumber}.m4a`;
 }
 
-// Lesson 1 keeps its original file names; later lessons are namespaced by
-// lesson number, e.g. "kalenjin_l2_conversation_1.m4a", with the file after
-// the last line being the full read-through.
 export function kalenjinLessonConversationAudio(lessonNumber: number, lineNumber: number): string {
-  if (lessonNumber === 1) return `${AUDIO_BASE}/kalenjin_conversation_${lineNumber}.m4a`;
-  return `${AUDIO_BASE}/kalenjin_l${lessonNumber}_conversation_${lineNumber}.m4a`;
+  if (lessonNumber === 1) return kalenjinConversationAudio(lineNumber);
+  return `${AUDIO_BASE}/kalenjin/lesson-${lessonNumber}/kalenjin_l${lessonNumber}_conversation_${lineNumber}.m4a`;
 }
 
 // Kikuyu alphabet group audio: one file for the whole vowel row, one per
 // consonant's syllable set (ng' and ng are distinct files), one for the full
 // alphabet read-through.
 export function kikuyuVowelRowAudio(): string {
-  return `${AUDIO_BASE}/kikuyu_vowels.m4a`;
+  return `${AUDIO_BASE}/kikuyu/alphabet/kikuyu_vowels.m4a`;
 }
 
 export function kikuyuSyllableSetAudio(consonant: string): string {
-  return `${AUDIO_BASE}/kikuyu_${consonant}_syllables.m4a`;
+  return `${AUDIO_BASE}/kikuyu/alphabet/kikuyu_${consonant}_syllables.m4a`;
 }
 
 export function kikuyuAlphabetAudio(): string {
-  return `${AUDIO_BASE}/kikuyu_alphabet.m4a`;
+  return `${AUDIO_BASE}/kikuyu/alphabet/kikuyu_alphabet.m4a`;
 }
 
 // Checks whether an audio file exists by trying to load its metadata.
@@ -53,6 +51,11 @@ export interface WordVariant {
   src: string;
 }
 
+export interface WordAudioOptions {
+  /** Lesson folder to look in, e.g. 2 for "lesson-2". Defaults to lesson 1. */
+  lessonNumber?: number;
+}
+
 // One audio entry per synonym variant, e.g. "Ichamegei / Imi komye" yields
 // two entries so both pronunciations can be offered when files exist.
 // File names drop punctuation (files are named without it) and use underscores.
@@ -66,10 +69,16 @@ function cleanVariantName(phrase: string): { label: string; file: string } {
   return { label: noParens, file };
 }
 
-export function kalenjinWordVariants(phrase: string): WordVariant[] {
+export function kalenjinWordVariants(
+  phrase: string,
+  options: WordAudioOptions = {}
+): WordVariant[] {
+  const folder = options.lessonNumber
+    ? `lesson-${options.lessonNumber}`
+    : 'lesson-1';
   return phrase
     .split('/')
     .map((p) => cleanVariantName(p))
     .filter((v) => v.file.length > 0)
-    .map((v) => ({ label: v.label, src: `${AUDIO_BASE}/${v.file}.m4a` }));
+    .map((v) => ({ label: v.label, src: `${AUDIO_BASE}/kalenjin/${folder}/${v.file}.m4a` }));
 }
