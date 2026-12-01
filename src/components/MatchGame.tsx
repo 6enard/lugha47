@@ -173,7 +173,7 @@ export function MatchGame({ items, getWord, languageId, lessonNumber }: MatchGam
   };
 
   const cardBase =
-    'relative w-full p-3 md:p-4 rounded-xl border-2 text-left transition-all duration-200 focus:outline-none focus-visible:ring-4 focus-visible:ring-forest-200';
+    'relative w-full p-2.5 sm:p-4 min-h-[44px] sm:min-h-0 rounded-xl border-2 text-left transition-all duration-200 touch-manipulation select-none focus:outline-none focus-visible:ring-4 focus-visible:ring-forest-200';
 
   const stateClass = (state: CardState): string => {
     switch (state) {
@@ -202,17 +202,17 @@ export function MatchGame({ items, getWord, languageId, lessonNumber }: MatchGam
           state === 'matched' ? 'cursor-default opacity-80' : ''
         }`}
       >
-        <span className="flex items-center justify-between gap-2">
-          <span className={`text-base font-bold ${side === 'phrase' ? 'lang-font' : ''} ${
+        <span className="flex items-center justify-between gap-1.5 sm:gap-2">
+          <span className={`text-sm sm:text-base font-bold leading-snug ${side === 'phrase' ? 'lang-font' : ''} ${
             state === 'matched' ? 'text-ink-700' : ''
           }`}>
             {label}
           </span>
           {state === 'matched' && (
-            <FontAwesomeIcon icon={faCheckCircle} className="text-lg text-forest-600 flex-shrink-0" />
+            <FontAwesomeIcon icon={faCheckCircle} className="text-base sm:text-lg text-forest-600 flex-shrink-0" />
           )}
           {state === 'wrong' && (
-            <FontAwesomeIcon icon={faTimesCircle} className="text-lg text-kanga-600 flex-shrink-0" />
+            <FontAwesomeIcon icon={faTimesCircle} className="text-base sm:text-lg text-kanga-600 flex-shrink-0" />
           )}
         </span>
         {(state === 'matched' || state === 'wrong') && (
@@ -228,7 +228,9 @@ export function MatchGame({ items, getWord, languageId, lessonNumber }: MatchGam
       return (
         <div key={item.id} className="space-y-1.5" ref={(el) => setCardRef(`${side}:${item.id}`, el)}>
           {card}
-          <PronunciationStudio variant="compact" variants={kalenjinWordVariants(getWord(item), { lessonNumber })} />
+          <div className="overflow-x-auto">
+            <PronunciationStudio variant="compact" variants={kalenjinWordVariants(getWord(item), { lessonNumber })} />
+          </div>
         </div>
       );
     }
@@ -275,11 +277,11 @@ export function MatchGame({ items, getWord, languageId, lessonNumber }: MatchGam
               );
             })}
           </svg>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
-            <div className="space-y-2 sm:space-y-3">
+          <div className="grid grid-cols-2 gap-1.5 sm:gap-3">
+            <div className="space-y-1.5 sm:space-y-3">
               {phraseItems.map((item) => renderCard(item, 'phrase'))}
             </div>
-            <div className="space-y-2 sm:space-y-3">
+            <div className="space-y-1.5 sm:space-y-3">
               {meaningItems.map((item) => renderCard(item, 'meaning'))}
             </div>
           </div>
