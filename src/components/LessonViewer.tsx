@@ -428,7 +428,7 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
                 Tap a {getLanguageName(languageId)} phrase on the left, then tap its English meaning on the right.
               </p>
               <div className="card p-5 md:p-6">
-                <MatchGame items={matchItems} getWord={getWord} languageId={languageId} />
+                <MatchGame items={matchItems} getWord={getLanguageWord} languageId={languageId} />
               </div>
             </div>
           )}
