@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faCheckCircle,
@@ -6,6 +6,8 @@ import {
   faArrowRight,
   faTrophy,
   faRotateLeft,
+  faStop,
+  faVolumeHigh,
 } from '@fortawesome/free-solid-svg-icons';
 import { ProgressBar } from './ui';
 
@@ -13,6 +15,9 @@ export interface QuizQuestion {
   id: string;
   lessonId: string;
   question: string;
+  prompt?: string;
+  /** Optional group recording the learner must listen to before answering. */
+  audioSrc?: string;
   options: {
     kalenjin: string;
     kikuyu: string;
@@ -39,6 +44,27 @@ export function Quiz({ questions, languageId, onComplete, onRetry, onBackToLesso
   const [isAnswered, setIsAnswered] = useState(false);
   const [score, setScore] = useState(0);
   const [isComplete, setIsComplete] = useState(false);
+  const [audioPlaying, setAudioPlaying] = useState(false);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  // Stop any playing question audio when moving to the next question
+  const currentQuestionAudio = currentQuestion?.audioSrc;
+  useEffect(() => {
+    audioRef.current?.pause();
+    audioRef.current = null;
+    setAudioPlaying(false);
+  }, [currentQuestionAudio]);
+
+  const playQuestionAudio = () => {
+    if (!currentQuestionAudio) return;
+    audioRef.current?.pause();
+    const audio = new Audio(currentQuestionAudio);
+    audioRef.current = audio;
+    audio.onended = () => setAudioPlaying(false);
+    audio.onerror = () => setAudioPlaying(false);
+    setAudioPlaying(true);
+    audio.play().catch(() => setAudioPlaying(false));
+  };
 
   const currentQuestion = questions[currentQuestionIndex];
   const isLastQuestion = currentQuestionIndex === questions.length - 1;
@@ -146,6 +172,21 @@ export function Quiz({ questions, languageId, onComplete, onRetry, onBackToLesso
         <h2 className="text-2xl md:text-3xl font-bold text-ink-900 mb-6">
           {currentQuestion.question}
         </h2>
+
+        {/* Listen-and-match: play the group recording, then pick the matching syllable set */}
+        {currentQuestion.audioSrc && (
+          <button
+            type="button"
+            onClick={audioPlaying ? () => { audioRef.current?.pause(); setAudioPlaying(false); } : playQuestionAudio}
+            className="btn btn-secondary px-5 py-3 flex items-center gap-2 mb-6"
+          >
+            <FontAwesomeIcon
+              icon={audioPlaying ? faStop : faVolumeHigh}
+              className={`text-base ${audioPlaying ? 'text-kanga-600' : 'text-forest-600'}`}
+            />
+            <span className="text-sm">{audioPlaying ? 'Playing… tap to stop' : 'Play audio'}</span>
+          </button>
+        )}
 
         <div className="space-y-3">
           {Object.entries(currentQuestion.options).map(([lang, translation]) => {

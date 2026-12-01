@@ -22,6 +22,11 @@ export interface AlphabetContent {
   orderIndex: number;
 }
 
+import {
+  kikuyuVowelRowAudio,
+  kikuyuSyllableSetAudio,
+} from '../lib/audio';
+
 export interface AlphabetQuiz {
   id: string;
   lessonId: string;
@@ -41,7 +46,7 @@ export interface AlphabetQuiz {
 
 const LESSON_ID = 'kikuyu-alphabet';
 
-const consonants = ['b', 'c', 'g', 'h', 'k', 'm', 'n', 'r', 't', 'w', 'y', 'mb', 'nd', 'nj', "ng'a", 'ny', 'ng', 'th', 'mw'];
+const consonants = ['b', 'c', 'g', 'h', 'k', 'm', 'n', 'r', 't', 'y', 'mb', 'nd', 'nj', "ng'a", 'ny', 'ng', 'th', 'mw'];
 const baseVowels = ['a', 'e', 'i', 'o', 'u'];
 const syllableVowels = [...baseVowels, 'î', 'û'];
 const vowels = syllableVowels;
@@ -116,7 +121,32 @@ interface QuizSample {
   question: string;
   answer: string;
   pool: string[];
+  /** Group recording played before answering (listen-and-match questions). */
+  audioSrc?: string;
 }
+
+const audioSamples: QuizSample[] = [
+  // Listen-and-match: play a group recording, pick the syllable set it reads.
+  // Distractors are same-vowel syllables from other consonants.
+  ...(['b', 'c', 'k', 'mb', "ng'a", 'ng', 'th', 'mw'] as const).map((consonant) => {
+    const label = consonant.endsWith("'") ? `${consonant}a` : consonant;
+    const distractorConsonants = consonants.filter((c) => c !== consonant).slice(0, 8);
+    return {
+      prompt: 'Listen and match',
+      question: `Listen to the recording. Which syllable set is being read?`,
+      answer: buildSyllables(consonant)[0],
+      pool: distractorConsonants.map((c) => buildSyllables(c)[0]),
+      audioSrc: kikuyuSyllableSetAudio(consonant),
+    };
+  }),
+  {
+    prompt: 'Listen and match',
+    question: 'Listen to the recording. Which vowel row is being read?',
+    answer: 'a',
+    pool: ['ba', 'ca', 'ka', 'mba'],
+    audioSrc: kikuyuVowelRowAudio(),
+  },
+];
 
 const syllableSets = consonants.map((c) => ({ c, syllables: buildSyllables(c) }));
 const allSyllables = syllableSets.flatMap((s) => s.syllables);
@@ -204,13 +234,14 @@ function pickDistractors(correct: string, pool: string[], count: number): string
   return picked;
 }
 
-export const kikuyuAlphabetQuiz: AlphabetQuiz[] = quizSamples.map((sample, idx) => {
+export const kikuyuAlphabetQuiz: AlphabetQuiz[] = [...quizSamples, ...audioSamples].map((sample, idx) => {
   const distractors = pickDistractors(sample.answer, sample.pool, 6);
   return {
     id: `quiz-kika-${idx + 1}`,
     lessonId: LESSON_ID,
     question: sample.question,
     prompt: sample.prompt,
+    audioSrc: sample.audioSrc,
     options: {
       kalenjin: distractors[0] ?? '',
       kikuyu: sample.answer,
