@@ -6,6 +6,7 @@ import {
   faVolumeHigh,
 } from '@fortawesome/free-solid-svg-icons';
 import { useEffect, useRef, useState } from 'react';
+import { probeAudio } from '../lib/audio';
 import type { WordVariant } from '../lib/audio';
 
 interface PronunciationStudioProps {
@@ -14,24 +15,6 @@ interface PronunciationStudioProps {
   /** Multiple synonym pronunciations for the same phrase; one Listen button per available file. */
   variants?: WordVariant[];
   variant?: 'full' | 'compact';
-}
-
-function probeAudio(src: string): Promise<boolean> {
-  return new Promise((resolve) => {
-    const audio = document.createElement('audio');
-    audio.preload = 'metadata';
-    let settled = false;
-    const done = (ok: boolean) => {
-      if (settled) return;
-      settled = true;
-      audio.removeAttribute('src');
-      resolve(ok);
-    };
-    audio.onloadedmetadata = () => done(true);
-    audio.onerror = () => done(false);
-    setTimeout(() => done(false), 5000);
-    audio.src = src;
-  });
 }
 
 export function PronunciationStudio({ audioSrc, variants, variant = 'full' }: PronunciationStudioProps) {

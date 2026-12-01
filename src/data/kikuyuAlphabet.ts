@@ -41,7 +41,7 @@ export interface AlphabetQuiz {
 
 const LESSON_ID = 'kikuyu-alphabet';
 
-const consonants = ['b', 'c', 'g', 'h', 'm', 'r', 'w', 'k', 'n', 't', 'y', 'mb', 'nd', 'ny', "ng'a", 'th', 'mw'];
+const consonants = ['b', 'c', 'g', 'h', 'k', 'm', 'n', 'r', 't', 'w', 'y', 'mb', 'nd', 'nj', "ng'a", 'ny', 'ng', 'th', 'mw'];
 const baseVowels = ['a', 'e', 'i', 'o', 'u'];
 const syllableVowels = [...baseVowels, 'î', 'û'];
 const vowels = syllableVowels;

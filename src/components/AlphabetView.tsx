@@ -1,16 +1,15 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faArrowLeft,
   faArrowRight,
   faBullseye,
   faFont,
-  faStop,
-  faVolumeHigh,
 } from '@fortawesome/free-solid-svg-icons';
 import { ScreenHeader } from './ui';
 import type { LessonContent } from '../services/dataService';
-import { kikuyuVowelRowAudio, kikuyuSyllableSetAudio, kikuyuAlphabetAudio, probeAudio } from '../lib/audio';
+import { kikuyuVowelRowAudio, kikuyuSyllableSetAudio, kikuyuAlphabetAudio } from '../lib/audio';
+import { PronunciationStudio } from './PronunciationStudio';
 
 interface AlphabetViewProps {
   title: string;
@@ -106,48 +105,6 @@ export function AlphabetView({ title, description, content, onBack, onStartQuiz 
   const styles = stepStyles[currentStep.kind];
   const audioSrc = stepAudio(currentStep);
 
-  // Probe the group audio for the current step so the button can show
-  // "not added yet" when the file is missing (e.g. the full alphabet).
-  const [audioAvailable, setAudioAvailable] = useState<boolean | null>(null);
-  useEffect(() => {
-    setAudioAvailable(null);
-    if (!audioSrc) return;
-    let cancelled = false;
-    probeAudio(audioSrc).then((ok) => {
-      if (!cancelled) setAudioAvailable(ok);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [audioSrc]);
-
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-  const [playing, setPlaying] = useState(false);
-
-  // Stop playback when moving to another step
-  useEffect(() => {
-    audioRef.current?.pause();
-    audioRef.current = null;
-    setPlaying(false);
-  }, [audioSrc]);
-
-  const stopAudio = () => {
-    audioRef.current?.pause();
-    audioRef.current = null;
-    setPlaying(false);
-  };
-
-  const handlePlay = () => {
-    if (!audioSrc) return;
-    audioRef.current?.pause();
-    const audio = new Audio(audioSrc);
-    audioRef.current = audio;
-    audio.onended = () => setPlaying(false);
-    audio.onerror = () => setPlaying(false);
-    setPlaying(true);
-    audio.play().catch(() => setPlaying(false));
-  };
-
   const renderTiles = (items: LessonContent[]) => (
     <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-7 gap-2.5">
       {items.map((item) => (
@@ -200,31 +157,10 @@ export function AlphabetView({ title, description, content, onBack, onStartQuiz 
         {currentStep.kind === 'syllable' && 'Each consonant combines with all seven vowels to form a full syllable set. Play the recording to hear the whole set read aloud.'}
       </p>
 
-      {/* Group audio player — one recording per step, not per tile */}
+      {/* Group audio — one recording per step, with record & compare */}
       {audioSrc && (
-        <div className="card p-4 mb-4 flex flex-wrap items-center gap-3">
-          <button
-            type="button"
-            onClick={playing ? stopAudio : handlePlay}
-            disabled={audioAvailable === false}
-            title={
-              audioAvailable === null
-                ? 'Checking for audio…'
-                : audioAvailable
-                  ? `Listen to the ${currentStep.label} recording`
-                  : 'Audio file not added yet'
-            }
-            className="btn btn-secondary px-4 py-2.5 flex items-center gap-2"
-          >
-            <FontAwesomeIcon
-              icon={playing ? faStop : faVolumeHigh}
-              className={`text-base ${playing ? 'text-kanga-600' : 'text-forest-600'}`}
-            />
-            <span className="text-sm">{playing ? 'Stop' : 'Listen'}</span>
-          </button>
-          {audioAvailable === false && (
-            <span className="text-xs text-ink-400">Audio not added yet</span>
-          )}
+        <div className="mb-4">
+          <PronunciationStudio audioSrc={audioSrc} />
         </div>
       )}
 
