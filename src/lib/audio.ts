@@ -2,14 +2,14 @@ const AUDIO_BASE = '/audio';
 
 // Per-line conversation audio, namespaced by language and lesson:
 //   lesson 1: "kalenjin_conversation_1.m4a" ... "kalenjin_conversation_7.m4a"
-//   lesson 2: "kalenjin_l2_conversation_1.m4a" ... (last file = full read-through)
+//   lesson 2+: "kalenjin_lesson_2_conversation_1.m4a" ... (last file = full read-through)
 export function kalenjinConversationAudio(lineNumber: number): string {
   return `${AUDIO_BASE}/kalenjin/lesson-1/kalenjin_conversation_${lineNumber}.m4a`;
 }
 
 export function kalenjinLessonConversationAudio(lessonNumber: number, lineNumber: number): string {
   if (lessonNumber === 1) return kalenjinConversationAudio(lineNumber);
-  return `${AUDIO_BASE}/kalenjin/lesson-${lessonNumber}/kalenjin_l${lessonNumber}_conversation_${lineNumber}.m4a`;
+  return `${AUDIO_BASE}/kalenjin/lesson-${lessonNumber}/kalenjin_lesson_${lessonNumber}_conversation_${lineNumber}.m4a`;
 }
 
 // Kikuyu alphabet group audio: one file for the whole vowel row, one per
