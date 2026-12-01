@@ -52,9 +52,16 @@
     },
     {
       "id": "lesson-2",
+      "title": "Polite Conversations",
+      "description": "Introduce yourself politely and learn common courtesy words",
+      "orderIndex": 2,
+      "languageId": "kalenjin"
+    },
+    {
+      "id": "lesson-numbers",
       "title": "Numbers 1-10",
       "description": "Master counting from one to ten",
-      "orderIndex": 2
+      "orderIndex": 4
     },
     {
       "id": "lesson-3",
@@ -323,8 +330,236 @@
       "orderIndex": 18
     },
     {
-      "id": "content-5",
+      "id": "content-l2-conv-1",
       "lessonId": "lesson-2",
+      "section": "conversation",
+      "speaker": "Mr Ruto",
+      "kalenjin": "Iyamune? Kikurenen ng'o?",
+      "kikuyu": "",
+      "luo": "",
+      "kamba": "",
+      "luhya": "",
+      "gusii": "",
+      "somali": "",
+      "english": "How are you? What's your name?",
+      "orderIndex": 1
+    },
+    {
+      "id": "content-l2-conv-2",
+      "lessonId": "lesson-2",
+      "section": "conversation",
+      "speaker": "Mr Sawe",
+      "kalenjin": "Kikureno Peter Sawe. Anginye?",
+      "kikuyu": "",
+      "luo": "",
+      "kamba": "",
+      "luhya": "",
+      "gusii": "",
+      "somali": "",
+      "english": "My name is Peter Sawe. And you?",
+      "orderIndex": 2
+    },
+    {
+      "id": "content-l2-conv-3",
+      "lessonId": "lesson-2",
+      "section": "conversation",
+      "speaker": "Mr Ruto",
+      "kalenjin": "Kikureno Bill Ruto. Asomin Itebnguny?",
+      "kikuyu": "",
+      "luo": "",
+      "kamba": "",
+      "luhya": "",
+      "gusii": "",
+      "somali": "",
+      "english": "My name is Bill Ruto. Would you please sit down?",
+      "orderIndex": 3
+    },
+    {
+      "id": "content-l2-conv-4",
+      "lessonId": "lesson-2",
+      "section": "conversation",
+      "speaker": "Mr Ruto",
+      "kalenjin": "Kongoi",
+      "kikuyu": "",
+      "luo": "",
+      "kamba": "",
+      "luhya": "",
+      "gusii": "",
+      "somali": "",
+      "english": "Thank you",
+      "orderIndex": 4
+    },
+    {
+      "id": "content-l2-table-1",
+      "lessonId": "lesson-2",
+      "section": "table",
+      "kalenjin": "Asomin (Singular) / Asomok (Plural)",
+      "kikuyu": "",
+      "luo": "",
+      "kamba": "",
+      "luhya": "",
+      "gusii": "",
+      "somali": "",
+      "english": "Would you please?",
+      "orderIndex": 5
+    },
+    {
+      "id": "content-l2-table-2",
+      "lessonId": "lesson-2",
+      "section": "table",
+      "kalenjin": "Kongoi",
+      "kikuyu": "",
+      "luo": "",
+      "kamba": "",
+      "luhya": "",
+      "gusii": "",
+      "somali": "",
+      "english": "Thank you",
+      "orderIndex": 6
+    },
+    {
+      "id": "content-l2-table-3",
+      "lessonId": "lesson-2",
+      "section": "table",
+      "kalenjin": "Otogotin",
+      "kikuyu": "",
+      "luo": "",
+      "kamba": "",
+      "luhya": "",
+      "gusii": "",
+      "somali": "",
+      "english": "You're welcome",
+      "orderIndex": 7
+    },
+    {
+      "id": "content-l2-table-4",
+      "lessonId": "lesson-2",
+      "section": "table",
+      "kalenjin": "Iyamune (Singular) / Oamune (Plural)",
+      "kikuyu": "",
+      "luo": "",
+      "kamba": "",
+      "luhya": "",
+      "gusii": "",
+      "somali": "",
+      "english": "How are you?",
+      "orderIndex": 8
+    },
+    {
+      "id": "content-l2-table-5",
+      "lessonId": "lesson-2",
+      "section": "table",
+      "kalenjin": "Kaigai",
+      "kikuyu": "",
+      "luo": "",
+      "kamba": "",
+      "luhya": "",
+      "gusii": "",
+      "somali": "",
+      "english": "Please",
+      "orderIndex": 9
+    },
+    {
+      "id": "content-l2-table-6",
+      "lessonId": "lesson-2",
+      "section": "table",
+      "kalenjin": "Tarotan",
+      "kikuyu": "",
+      "luo": "",
+      "kamba": "",
+      "luhya": "",
+      "gusii": "",
+      "somali": "",
+      "english": "Excuse me / Help me",
+      "orderIndex": 10
+    },
+    {
+      "id": "content-l2-match-1",
+      "lessonId": "lesson-2",
+      "section": "match",
+      "kalenjin": "Koiru komye",
+      "kikuyu": "",
+      "luo": "",
+      "kamba": "",
+      "luhya": "",
+      "gusii": "",
+      "somali": "",
+      "english": "Did you sleep well?",
+      "orderIndex": 11
+    },
+    {
+      "id": "content-l2-match-2",
+      "lessonId": "lesson-2",
+      "section": "match",
+      "kalenjin": "Kaune betut",
+      "kikuyu": "",
+      "luo": "",
+      "kamba": "",
+      "luhya": "",
+      "gusii": "",
+      "somali": "",
+      "english": "How's your day?",
+      "orderIndex": 12
+    },
+    {
+      "id": "content-l2-match-3",
+      "lessonId": "lesson-2",
+      "section": "match",
+      "kalenjin": "Ka kararan",
+      "kikuyu": "",
+      "luo": "",
+      "kamba": "",
+      "luhya": "",
+      "gusii": "",
+      "somali": "",
+      "english": "It has been good",
+      "orderIndex": 13
+    },
+    {
+      "id": "content-l2-match-4",
+      "lessonId": "lesson-2",
+      "section": "match",
+      "kalenjin": "Saisere",
+      "kikuyu": "",
+      "luo": "",
+      "kamba": "",
+      "luhya": "",
+      "gusii": "",
+      "somali": "",
+      "english": "Goodbye",
+      "orderIndex": 14
+    },
+    {
+      "id": "content-l2-match-5",
+      "lessonId": "lesson-2",
+      "section": "match",
+      "kalenjin": "Ngetuye karon",
+      "kikuyu": "",
+      "luo": "",
+      "kamba": "",
+      "luhya": "",
+      "gusii": "",
+      "somali": "",
+      "english": "See you tomorrow",
+      "orderIndex": 15
+    },
+    {
+      "id": "content-l2-match-6",
+      "lessonId": "lesson-2",
+      "section": "match",
+      "kalenjin": "Imi komye?",
+      "kikuyu": "",
+      "luo": "",
+      "kamba": "",
+      "luhya": "",
+      "gusii": "",
+      "somali": "",
+      "english": "Are you well?",
+      "orderIndex": 16
+    },
+    {
+      "id": "content-5",
+      "lessonId": "lesson-numbers",
       "kalenjin": "Agenge",
       "kikuyu": "Ĩmwe",
       "luo": "Achiel",
@@ -337,7 +572,7 @@
     },
     {
       "id": "content-6",
-      "lessonId": "lesson-2",
+      "lessonId": "lesson-numbers",
       "kalenjin": "Oeng",
       "kikuyu": "Igĩrĩ",
       "luo": "Ariyo",
@@ -350,7 +585,7 @@
     },
     {
       "id": "content-7",
-      "lessonId": "lesson-2",
+      "lessonId": "lesson-numbers",
       "kalenjin": "Somok",
       "kikuyu": "Ithatũ",
       "luo": "Adek",
@@ -363,7 +598,7 @@
     },
     {
       "id": "content-8",
-      "lessonId": "lesson-2",
+      "lessonId": "lesson-numbers",
       "kalenjin": "Angwan",
       "kikuyu": "Inya",
       "luo": "Ang'wen",
@@ -376,7 +611,7 @@
     },
     {
       "id": "content-9",
-      "lessonId": "lesson-2",
+      "lessonId": "lesson-numbers",
       "kalenjin": "Mut",
       "kikuyu": "Ithano",
       "luo": "Abich",
@@ -389,7 +624,7 @@
     },
     {
       "id": "content-9a",
-      "lessonId": "lesson-2",
+      "lessonId": "lesson-numbers",
       "kalenjin": "Lo",
       "kikuyu": "Ithathatũ",
       "luo": "Auchiel",
@@ -402,7 +637,7 @@
     },
     {
       "id": "content-9b",
-      "lessonId": "lesson-2",
+      "lessonId": "lesson-numbers",
       "kalenjin": "Tisab",
       "kikuyu": "Mũgwanja",
       "luo": "Abiriyo",
@@ -415,7 +650,7 @@
     },
     {
       "id": "content-9c",
-      "lessonId": "lesson-2",
+      "lessonId": "lesson-numbers",
       "kalenjin": "Sisit",
       "kikuyu": "Inyanya",
       "luo": "Aboro",
@@ -428,7 +663,7 @@
     },
     {
       "id": "content-9d",
-      "lessonId": "lesson-2",
+      "lessonId": "lesson-numbers",
       "kalenjin": "Sogol",
       "kikuyu": "Kenda",
       "luo": "Ochiko",
@@ -441,7 +676,7 @@
     },
     {
       "id": "content-9e",
-      "lessonId": "lesson-2",
+      "lessonId": "lesson-numbers",
       "kalenjin": "Taman",
       "kikuyu": "Ikũmi",
       "luo": "Apar",
@@ -717,8 +952,113 @@
       "orderIndex": 14
     },
     {
-      "id": "quiz-2-1",
+      "id": "quiz-2p-1",
       "lessonId": "lesson-2",
+      "question": "Thank you",
+      "options": {
+        "kalenjin": "Kongoi",
+        "kikuyu": "Otogotin",
+        "luo": "Kaigai",
+        "kamba": "Tarotan",
+        "luhya": "Iyamune",
+        "gusii": "Asomok",
+        "somali": "Saisere"
+      },
+      "orderIndex": 1
+    },
+    {
+      "id": "quiz-2p-2",
+      "lessonId": "lesson-2",
+      "question": "You're welcome",
+      "options": {
+        "kalenjin": "Otogotin",
+        "kikuyu": "Kongoi",
+        "luo": "Kaigai",
+        "kamba": "Tarotan",
+        "luhya": "Asomin",
+        "gusii": "Koiru komye",
+        "somali": "Sigetuye"
+      },
+      "orderIndex": 2
+    },
+    {
+      "id": "quiz-2p-3",
+      "lessonId": "lesson-2",
+      "question": "Please",
+      "options": {
+        "kalenjin": "Kaigai",
+        "kikuyu": "Kongoi",
+        "luo": "Otogotin",
+        "kamba": "Tarotan",
+        "luhya": "Oamune",
+        "gusii": "Kaune betut",
+        "somali": "Saisere"
+      },
+      "orderIndex": 3
+    },
+    {
+      "id": "quiz-2p-4",
+      "lessonId": "lesson-2",
+      "question": "Excuse me / Help me",
+      "options": {
+        "kalenjin": "Tarotan",
+        "kikuyu": "Kongoi",
+        "luo": "Otogotin",
+        "kamba": "Kaigai",
+        "luhya": "Iyamune",
+        "gusii": "Ka kararan",
+        "somali": "Ngetuye karon"
+      },
+      "orderIndex": 4
+    },
+    {
+      "id": "quiz-2p-5",
+      "lessonId": "lesson-2",
+      "question": "How are you?",
+      "options": {
+        "kalenjin": "Iyamune (Singular) / Oamune (Plural)",
+        "kikuyu": "Kongoi",
+        "luo": "Otogotin",
+        "kamba": "Kaigai",
+        "luhya": "Tarotan",
+        "gusii": "Asomin",
+        "somali": "Saisere"
+      },
+      "orderIndex": 5
+    },
+    {
+      "id": "quiz-2p-6",
+      "lessonId": "lesson-2",
+      "question": "Would you please?",
+      "options": {
+        "kalenjin": "Asomin (Singular) / Asomok (Plural)",
+        "kikuyu": "Kongoi",
+        "luo": "Otogotin",
+        "kamba": "Kaigai",
+        "luhya": "Tarotan",
+        "gusii": "Iyamune",
+        "somali": "Kaune betut"
+      },
+      "orderIndex": 6
+    },
+    {
+      "id": "quiz-2p-7",
+      "lessonId": "lesson-2",
+      "question": "In the conversation, how did Mr Ruto ask Mr Sawe his name?",
+      "options": {
+        "kalenjin": "Kikurenen ng'o?",
+        "kikuyu": "Kikureno Peter Sawe. Anginye?",
+        "luo": "Kongoi",
+        "kamba": "Iyamune",
+        "luhya": "Asomin Itebnguny?",
+        "gusii": "Kaigai",
+        "somali": "Otogotin"
+      },
+      "orderIndex": 7
+    },
+    {
+      "id": "quiz-2-1",
+      "lessonId": "lesson-numbers",
       "question": "One",
       "options": {
         "kalenjin": "Agenge",
@@ -733,7 +1073,7 @@
     },
     {
       "id": "quiz-2-2",
-      "lessonId": "lesson-2",
+      "lessonId": "lesson-numbers",
       "question": "Two",
       "options": {
         "kalenjin": "Oeng",
@@ -748,7 +1088,7 @@
     },
     {
       "id": "quiz-2-3",
-      "lessonId": "lesson-2",
+      "lessonId": "lesson-numbers",
       "question": "Three",
       "options": {
         "kalenjin": "Somok",
@@ -763,7 +1103,7 @@
     },
     {
       "id": "quiz-2-4",
-      "lessonId": "lesson-2",
+      "lessonId": "lesson-numbers",
       "question": "Four",
       "options": {
         "kalenjin": "Angwan",
@@ -778,7 +1118,7 @@
     },
     {
       "id": "quiz-2-5",
-      "lessonId": "lesson-2",
+      "lessonId": "lesson-numbers",
       "question": "Five",
       "options": {
         "kalenjin": "Mut",
@@ -793,7 +1133,7 @@
     },
     {
       "id": "quiz-2-6",
-      "lessonId": "lesson-2",
+      "lessonId": "lesson-numbers",
       "question": "Six",
       "options": {
         "kalenjin": "Lo",
@@ -808,7 +1148,7 @@
     },
     {
       "id": "quiz-2-7",
-      "lessonId": "lesson-2",
+      "lessonId": "lesson-numbers",
       "question": "Seven",
       "options": {
         "kalenjin": "Tisab",
@@ -823,7 +1163,7 @@
     },
     {
       "id": "quiz-2-8",
-      "lessonId": "lesson-2",
+      "lessonId": "lesson-numbers",
       "question": "Eight",
       "options": {
         "kalenjin": "Sisit",
@@ -838,7 +1178,7 @@
     },
     {
       "id": "quiz-2-9",
-      "lessonId": "lesson-2",
+      "lessonId": "lesson-numbers",
       "question": "Nine",
       "options": {
         "kalenjin": "Sogol",
@@ -853,7 +1193,7 @@
     },
     {
       "id": "quiz-2-10",
-      "lessonId": "lesson-2",
+      "lessonId": "lesson-numbers",
       "question": "Ten",
       "options": {
         "kalenjin": "Taman",

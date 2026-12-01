@@ -66,7 +66,7 @@ export interface LessonContent {
   somali: string;
   english: string;
   orderIndex: number;
-  section?: 'conversation' | 'table' | 'alphabet';
+  section?: 'conversation' | 'table' | 'match' | 'alphabet';
   kind?: 'letter' | 'vowel' | 'syllable';
   speaker?: string;
 }

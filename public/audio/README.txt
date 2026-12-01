@@ -35,3 +35,25 @@ Still missing:
   iyamune.m4a
   ichamegei.m4a
   ka_kararan.m4a
+
+LESSON 2 - Polite Conversations (Kalenjin)
+==========================================
+Conversation lines + full read-through:
+  kalenjin_l2_conversation_1.m4a - line 1 (Mr Ruto: "Iyamune? Kikurenen ng'o?")
+  kalenjin_l2_conversation_2.m4a - line 2 (Mr Sawe: "Kikureno Peter Sawe. Anginye?")
+  kalenjin_l2_conversation_3.m4a - line 3 (Mr Ruto: "Kikureno Bill Ruto. Asomin Itebnguny?")
+  kalenjin_l2_conversation_4.m4a - line 4 (Mr Ruto: "Kongoi")
+  kalenjin_l2_conversation_5.m4a - FULL conversation read-through
+
+Translation table words (one file per row, first variant, lowercase, underscores):
+  asomin.m4a           - Would you please? (singular; asomok.m4a for plural)
+  kongoi.m4a           - Thank you
+  otogotin.m4a         - You're welcome
+  iyamune.m4a          - How are you? (singular; oamune.m4a for plural)
+  kaigai.m4a           - Please
+  tarotan.m4a          - Excuse me / Help me
+
+Match-the-pairs section reuses the same file naming as above (kongoi.m4a,
+iyamune.m4a, etc.) plus these lesson 1 files it shares:
+  koiru_komye.m4a, kaune_betut.m4a, ka_kararan.m4a, saisere.m4a,
+  ngetuye_karon.m4a, ichamegei.m4a (for "Imi komye?")

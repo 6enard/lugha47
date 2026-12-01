@@ -7,6 +7,7 @@ import {
   faBookOpen,
   faMicrophone,
   faVolumeHigh,
+  faPuzzlePiece,
 } from '@fortawesome/free-solid-svg-icons';
 import { useEffect, useState } from 'react';
 import { getLessons, getLessonContent, getQuizQuestions, saveQuizResult, saveUserProgress, getUserBestScores, Lesson, LessonContent, QuizQuestion } from '../services/dataService';
@@ -18,7 +19,12 @@ import { ScreenHeader, LoadingScreen } from './ui';
 import { getExercisesForLesson, SentenceExercise } from '../data/sentences';
 import { useAuth } from '../contexts/AuthContext';
 import { PronunciationStudio } from './PronunciationStudio';
-import { kalenjinConversationAudio, kalenjinWordVariants } from '../lib/audio';
+import { MatchGame } from './MatchGame';
+import {
+  kalenjinConversationAudio,
+  kalenjinLessonConversationAudio,
+  kalenjinWordVariants,
+} from '../lib/audio';
 
 interface LessonViewerProps {
   languageId: string;
@@ -192,13 +198,28 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
 
     const conversationTurns = selectedLesson.content.filter((c) => c.section === 'conversation');
     const tableRows = selectedLesson.content.filter((c) => c.section === 'table');
+    const matchItems = selectedLesson.content.filter((c) => c.section === 'match');
 
     if (hasSections) {
       const hasFullConversation = conversationTurns.length > 0;
-      const totalSteps = conversationTurns.length + (hasFullConversation ? 1 : 0) + (tableRows.length > 0 ? 1 : 0);
+      const hasMatch = matchItems.length > 0;
+      const lessonNumber = (() => {
+        const m = selectedLesson.id.match(/\d+/);
+        return m ? parseInt(m[0], 10) : 0;
+      })();
+      const convAudio = (n: number) =>
+        languageId === 'kalenjin' && selectedLesson.id !== 'lesson-1'
+          ? kalenjinLessonConversationAudio(lessonNumber, n)
+          : kalenjinConversationAudio(n);
+      const totalSteps =
+        conversationTurns.length +
+        (hasFullConversation ? 1 : 0) +
+        (tableRows.length > 0 ? 1 : 0) +
+        (hasMatch ? 1 : 0);
       const isConversationStep = sectionStep < conversationTurns.length;
       const isFullConversationStep = !isConversationStep && hasFullConversation && sectionStep === conversationTurns.length;
-      const isTableStep = !isConversationStep && !isFullConversationStep && tableRows.length > 0;
+      const isMatchStep = !isConversationStep && hasMatch && sectionStep === totalSteps - 1;
+      const isTableStep = !isConversationStep && !isFullConversationStep && !isMatchStep && tableRows.length > 0;
       const isLastStep = sectionStep === totalSteps - 1;
 
       const currentTurn = isConversationStep ? conversationTurns[sectionStep] : null;
@@ -237,7 +258,9 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
                 Conversation
               </h3>
               <p className="text-sm text-ink-500 mb-4">
-                A greeting between Kiprono and Chelimo. Tap next to reveal each line.
+                {lessonNumber === 1
+                  ? 'A greeting between Kiprono and Chelimo. Tap next to reveal each line.'
+                  : `A conversation between ${conversationTurns[0]?.speaker ?? ''} and ${conversationTurns[1]?.speaker ?? ''}. Tap next to reveal each line.`}
               </p>
 
               <div className="card p-5 md:p-6 min-h-[260px] flex items-center">
@@ -287,9 +310,7 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
 
               {/* Listen / record / compare for this line */}
               <div className="mt-4">
-                <PronunciationStudio
-                  audioSrc={languageId === 'kalenjin' ? kalenjinConversationAudio(sectionStep + 1) : undefined}
-                />
+                <PronunciationStudio audioSrc={languageId === 'kalenjin' ? convAudio(sectionStep + 1) : undefined} />
               </div>
             </div>
           )}
@@ -342,9 +363,7 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
               </div>
 
               <div className="mt-4">
-                <PronunciationStudio
-                  audioSrc={languageId === 'kalenjin' ? kalenjinConversationAudio(conversationTurns.length + 1) : undefined}
-                />
+                <PronunciationStudio audioSrc={languageId === 'kalenjin' ? convAudio(conversationTurns.length + 1) : undefined} />
               </div>
             </div>
           )}
@@ -394,6 +413,22 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
                     </tbody>
                   </table>
                 </div>
+              </div>
+            </div>
+          )}
+
+          {/* Match-the-pairs step */}
+          {isMatchStep && (
+            <div>
+              <h3 className="text-lg font-bold text-ink-900 mb-1 flex items-center gap-2">
+                <FontAwesomeIcon icon={faPuzzlePiece} className="text-forest-600" />
+                Match the Pairs
+              </h3>
+              <p className="text-sm text-ink-500 mb-4">
+                Tap a {getLanguageName(languageId)} phrase on the left, then tap its English meaning on the right.
+              </p>
+              <div className="card p-5 md:p-6">
+                <MatchGame items={matchItems} getWord={getWord} languageId={languageId} />
               </div>
             </div>
           )}
