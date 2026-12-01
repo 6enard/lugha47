@@ -47,6 +47,8 @@ export function Quiz({ questions, languageId, onComplete, onRetry, onBackToLesso
   const [audioPlaying, setAudioPlaying] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
+  const currentQuestion = questions[currentQuestionIndex];
+
   // Stop any playing question audio when moving to the next question
   const currentQuestionAudio = currentQuestion?.audioSrc;
   useEffect(() => {
@@ -66,7 +68,6 @@ export function Quiz({ questions, languageId, onComplete, onRetry, onBackToLesso
     audio.play().catch(() => setAudioPlaying(false));
   };
 
-  const currentQuestion = questions[currentQuestionIndex];
   const isLastQuestion = currentQuestionIndex === questions.length - 1;
 
   const getLanguageName = (lang: string) => {
