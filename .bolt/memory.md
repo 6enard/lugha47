@@ -15,6 +15,10 @@
 ## Visual design & UX direction
 
 - LessonViewer renders different section types: conversation (chat bubbles per speaker), translation tables (numbered rows), and flashcards.
+- Matching exercise: users pair Kalenjin phrase cards with English meaning cards across two columns.
+- When a pair matches, a curved colored connector line is drawn from the edge of one card to the other; each pair uses a distinct color (blue, green, orange, purple, red, teal, …) for visual differentiation.
+- Connector lines update automatically on layout shifts (e.g. record/play buttons appearing, window resize).
+- On narrow screens where columns stack vertically, connector lines curve down instead of across.
 - New full-conversation slide inserted before the translation table in Lesson 1 — shows entire Kiprono/Chelimo exchange in one view with Listen/Record/Compare panel.
 - Per-line audio controls on conversation lines (Listen, Record, Playback, Compare).
 - Per-row audio controls on translation table rows (Listen + Record).
@@ -39,5 +43,6 @@
 
 - Whether audio features will be extended to lessons beyond Lesson 1.
 - Whether additional Kalenjin lessons will follow the same sections pattern or revert to flashcards.
+- Whether the matching exercise is specific to Lesson 1 or will appear in other lessons.
 - Whether the app will support other languages beyond Kalenjin (structure is language-agnostic but only Kalenjin is seeded).
 - No explicit styling system or design tokens requested; UI uses default component styling.

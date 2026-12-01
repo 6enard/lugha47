@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faCheckCircle,
@@ -20,6 +20,17 @@ interface MatchGameProps {
 
 type Side = 'phrase' | 'meaning';
 type CardState = 'idle' | 'selected' | 'matched' | 'wrong';
+
+// One hue per pair so each connector line is a distinct color
+const PAIR_HUES = [210, 150, 30, 280, 0, 180, 60, 330, 250, 110];
+
+interface MatchLine {
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+  color: string;
+}
 
 interface CardVisual {
   state: CardState;
@@ -46,6 +57,9 @@ export function MatchGame({ items, getWord, languageId, lessonNumber }: MatchGam
   const [elapsed, setElapsed] = useState(0);
   const startRef = useRef<number | null>(null);
   const wrongTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const boardRef = useRef<HTMLDivElement | null>(null);
+  const cardRefs = useRef<Map<string, HTMLElement>>(new Map());
+  const [matchLines, setMatchLines] = useState<MatchLine[]>([]);
 
   const phraseItems = useMemo(() => shuffle(items, 7), [items]);
   const meaningItems = useMemo(() => shuffle(items, 13), [items]);
@@ -104,6 +118,47 @@ export function MatchGame({ items, getWord, languageId, lessonNumber }: MatchGam
   };
 
   const accuracy = mistakes + matchedIds.size === 0 ? 100 : Math.round((matchedIds.size / (matchedIds.size + mistakes)) * 100);
+
+  const setCardRef = useCallback((key: string, el: HTMLElement | null) => {
+    if (el) cardRefs.current.set(key, el);
+    else cardRefs.current.delete(key);
+  }, []);
+
+  // Re-measure connector endpoints whenever matches or layout change
+  useEffect(() => {
+    const measure = () => {
+      const board = boardRef.current;
+      if (!board) return;
+      const boardRect = board.getBoundingClientRect();
+      const next: MatchLine[] = [];
+      items.forEach((item, idx) => {
+        if (!matchedIds.has(item.id)) return;
+        const from = cardRefs.current.get(`phrase:${item.id}`);
+        const to = cardRefs.current.get(`meaning:${item.id}`);
+        if (!from || !to) return;
+        const r1 = from.getBoundingClientRect();
+        const r2 = to.getBoundingClientRect();
+        const hue = PAIR_HUES[idx % PAIR_HUES.length];
+        next.push({
+          x1: r1.right - boardRect.left,
+          y1: r1.top + r1.height / 2 - boardRect.top,
+          x2: r2.left - boardRect.left,
+          y2: r2.top + r2.height / 2 - boardRect.top,
+          color: `hsl(${hue} 60% 45%)`,
+        });
+      });
+      setMatchLines(next);
+    };
+    measure();
+    const board = boardRef.current;
+    const ro = new ResizeObserver(measure);
+    if (board) ro.observe(board);
+    window.addEventListener('resize', measure);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, [matchedIds, items]);
 
   const reset = () => {
     if (wrongTimer.current) clearTimeout(wrongTimer.current);
@@ -171,13 +226,13 @@ export function MatchGame({ items, getWord, languageId, lessonNumber }: MatchGam
 
     if (side === 'phrase' && state === 'selected' && languageId === 'kalenjin') {
       return (
-        <div key={item.id} className="space-y-1.5">
+        <div key={item.id} className="space-y-1.5" ref={(el) => setCardRef(`${side}:${item.id}`, el)}>
           {card}
           <PronunciationStudio variant="compact" variants={kalenjinWordVariants(getWord(item), { lessonNumber })} />
         </div>
       );
     }
-    return <div key={item.id}>{card}</div>;
+    return <div key={item.id} ref={(el) => setCardRef(`${side}:${item.id}`, el)}>{card}</div>;
   };
 
   return (
@@ -203,12 +258,30 @@ export function MatchGame({ items, getWord, languageId, lessonNumber }: MatchGam
 
       {/* Board */}
       {!allMatched ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
-          <div className="space-y-2 sm:space-y-3">
-            {phraseItems.map((item) => renderCard(item, 'phrase'))}
-          </div>
-          <div className="space-y-2 sm:space-y-3">
-            {meaningItems.map((item) => renderCard(item, 'meaning'))}
+        <div ref={boardRef} className="relative">
+          <svg className="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true">
+            {matchLines.map((l, i) => {
+              const dx = Math.max(40, Math.abs(l.x2 - l.x1) / 2);
+              return (
+                <path
+                  key={i}
+                  d={`M ${l.x1} ${l.y1} C ${l.x1 + dx} ${l.y1}, ${l.x2 - dx} ${l.y2}, ${l.x2} ${l.y2}`}
+                  stroke={l.color}
+                  strokeWidth={3}
+                  strokeLinecap="round"
+                  fill="none"
+                  opacity={0.75}
+                />
+              );
+            })}
+          </svg>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
+            <div className="space-y-2 sm:space-y-3">
+              {phraseItems.map((item) => renderCard(item, 'phrase'))}
+            </div>
+            <div className="space-y-2 sm:space-y-3">
+              {meaningItems.map((item) => renderCard(item, 'meaning'))}
+            </div>
           </div>
         </div>
       ) : (
