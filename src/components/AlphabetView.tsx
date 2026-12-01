@@ -1,14 +1,16 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faArrowLeft,
   faArrowRight,
   faBullseye,
   faFont,
+  faStop,
   faVolumeHigh,
 } from '@fortawesome/free-solid-svg-icons';
 import { ScreenHeader } from './ui';
 import type { LessonContent } from '../services/dataService';
+import { kikuyuVowelRowAudio, kikuyuSyllableSetAudio, kikuyuAlphabetAudio, probeAudio } from '../lib/audio';
 
 interface AlphabetViewProps {
   title: string;
@@ -42,6 +44,19 @@ const stepStyles: Record<string, { badge: string; tile: string; accent: string }
     accent: 'text-sun-700',
   },
 };
+
+// Audio for a step is one group recording, not per tile: the full alphabet
+// read-through for letters, the vowel row as a single file, and one recording
+// per consonant's syllable set — ng' and ng are distinct recordings.
+function stepAudio(step: Step): string | null {
+  if (step.kind === 'letter') return kikuyuAlphabetAudio();
+  if (step.kind === 'vowel') return kikuyuVowelRowAudio();
+  if (step.kind === 'syllable') {
+    const consonant = step.id.replace(/^syllables-/, '');
+    return kikuyuSyllableSetAudio(consonant);
+  }
+  return null;
+}
 
 function buildSteps(content: LessonContent[]): Step[] {
   const steps: Step[] = [];
@@ -89,22 +104,58 @@ export function AlphabetView({ title, description, content, onBack, onStartQuiz 
   const isLastStep = stepIndex === steps.length - 1;
   const currentStep = steps[stepIndex];
   const styles = stepStyles[currentStep.kind];
+  const audioSrc = stepAudio(currentStep);
+
+  // Probe the group audio for the current step so the button can show
+  // "not added yet" when the file is missing (e.g. the full alphabet).
+  const [audioAvailable, setAudioAvailable] = useState<boolean | null>(null);
+  useEffect(() => {
+    setAudioAvailable(null);
+    if (!audioSrc) return;
+    let cancelled = false;
+    probeAudio(audioSrc).then((ok) => {
+      if (!cancelled) setAudioAvailable(ok);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [audioSrc]);
+
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const [playing, setPlaying] = useState(false);
+
+  // Stop playback when moving to another step
+  useEffect(() => {
+    audioRef.current?.pause();
+    audioRef.current = null;
+    setPlaying(false);
+  }, [audioSrc]);
+
+  const stopAudio = () => {
+    audioRef.current?.pause();
+    audioRef.current = null;
+    setPlaying(false);
+  };
+
+  const handlePlay = () => {
+    if (!audioSrc) return;
+    audioRef.current?.pause();
+    const audio = new Audio(audioSrc);
+    audioRef.current = audio;
+    audio.onended = () => setPlaying(false);
+    audio.onerror = () => setPlaying(false);
+    setPlaying(true);
+    audio.play().catch(() => setPlaying(false));
+  };
 
   const renderTiles = (items: LessonContent[]) => (
     <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-7 gap-2.5">
       {items.map((item) => (
         <div
           key={item.id}
-          className={`rounded-xl border-2 ${styles.tile} transition-all duration-200 hover:scale-105 hover:shadow-md aspect-square flex flex-col items-center justify-center group`}
+          className={`rounded-xl border-2 ${styles.tile} transition-all duration-200 hover:scale-105 hover:shadow-md aspect-square flex items-center justify-center`}
         >
-          <span className="lang-font text-2xl md:text-3xl font-bold mb-1">{item.kikuyu}</span>
-          <button
-            type="button"
-            className="opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center w-7 h-7 rounded-full bg-gray-100 hover:bg-forest-50"
-            title="Listen to pronunciation (audio coming soon)"
-          >
-            <FontAwesomeIcon icon={faVolumeHigh} className="text-xs text-forest-600" />
-          </button>
+          <span className="lang-font text-2xl md:text-3xl font-bold">{item.kikuyu}</span>
         </div>
       ))}
     </div>
@@ -144,10 +195,38 @@ export function AlphabetView({ title, description, content, onBack, onStartQuiz 
       </div>
 
       <p className="text-sm text-ink-500 mb-4 leading-relaxed">
-        {currentStep.kind === 'letter' && 'These are the consonants and letters of the Kikuyu alphabet. Tap a letter to hear its pronunciation.'}
-        {currentStep.kind === 'vowel' && 'Kikuyu has seven vowels, including two special vowel sounds (î and û). Tap a vowel to hear its pronunciation.'}
-        {currentStep.kind === 'syllable' && 'Each consonant combines with all seven vowels to form a full syllable set. For ng’a, only the final vowel changes: ng’a, ng’e, ng’i, ng’o, ng’u, ng’î, ng’û.'}
+        {currentStep.kind === 'letter' && 'These are the consonants and letters of the Kikuyu alphabet.'}
+        {currentStep.kind === 'vowel' && 'Kikuyu has seven vowels, including two special vowel sounds (î and û). Play the recording to hear the full vowel row read aloud.'}
+        {currentStep.kind === 'syllable' && 'Each consonant combines with all seven vowels to form a full syllable set. Play the recording to hear the whole set read aloud.'}
       </p>
+
+      {/* Group audio player — one recording per step, not per tile */}
+      {audioSrc && (
+        <div className="card p-4 mb-4 flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={playing ? stopAudio : handlePlay}
+            disabled={audioAvailable === false}
+            title={
+              audioAvailable === null
+                ? 'Checking for audio…'
+                : audioAvailable
+                  ? `Listen to the ${currentStep.label} recording`
+                  : 'Audio file not added yet'
+            }
+            className="btn btn-secondary px-4 py-2.5 flex items-center gap-2"
+          >
+            <FontAwesomeIcon
+              icon={playing ? faStop : faVolumeHigh}
+              className={`text-base ${playing ? 'text-kanga-600' : 'text-forest-600'}`}
+            />
+            <span className="text-sm">{playing ? 'Stop' : 'Listen'}</span>
+          </button>
+          {audioAvailable === false && (
+            <span className="text-xs text-ink-400">Audio not added yet</span>
+          )}
+        </div>
+      )}
 
       {/* Tiles */}
       {renderTiles(currentStep.items)}

@@ -6,6 +6,40 @@ export function kalenjinConversationAudio(lineNumber: number): string {
   return `${AUDIO_BASE}/kalenjin_conversation_${lineNumber}.m4a`;
 }
 
+// Kikuyu alphabet group audio: one file for the whole vowel row, one per
+// consonant's syllable set (ng' and ng are distinct files), one for the full
+// alphabet read-through.
+export function kikuyuVowelRowAudio(): string {
+  return `${AUDIO_BASE}/kikuyu_vowels.m4a`;
+}
+
+export function kikuyuSyllableSetAudio(consonant: string): string {
+  return `${AUDIO_BASE}/kikuyu_${consonant}_syllables.m4a`;
+}
+
+export function kikuyuAlphabetAudio(): string {
+  return `${AUDIO_BASE}/kikuyu_alphabet.m4a`;
+}
+
+// Checks whether an audio file exists by trying to load its metadata.
+export function probeAudio(src: string): Promise<boolean> {
+  return new Promise((resolve) => {
+    const audio = document.createElement('audio');
+    audio.preload = 'metadata';
+    let settled = false;
+    const done = (ok: boolean) => {
+      if (settled) return;
+      settled = true;
+      audio.removeAttribute('src');
+      resolve(ok);
+    };
+    audio.onloadedmetadata = () => done(true);
+    audio.onerror = () => done(false);
+    setTimeout(() => done(false), 5000);
+    audio.src = src;
+  });
+}
+
 export interface WordVariant {
   label: string;
   src: string;
