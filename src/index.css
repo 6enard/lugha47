@@ -101,6 +101,36 @@
   }
 }
 
+/* Match game: selected card pop */
+@keyframes matchPop {
+  0% {
+    box-shadow: 0 0 0 0 rgba(74, 160, 74, 0.5);
+  }
+  100% {
+    box-shadow: 0 0 0 12px rgba(74, 160, 74, 0);
+  }
+}
+
+/* Match game: wrong-pair shake */
+@keyframes shake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-5px);
+  }
+  50% {
+    transform: translateX(5px);
+  }
+  75% {
+    transform: translateX(-3px);
+  }
+}
+
+.shake {
+  animation: shake 0.35s ease-in-out;
+}
+
 /* Language scroller */
 .lang-marquee {
   width: 100%;
