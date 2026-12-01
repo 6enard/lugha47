@@ -203,7 +203,7 @@ export function MatchGame({ items, getWord, languageId, lessonNumber }: MatchGam
         }`}
       >
         <span className="flex items-center justify-between gap-1.5 sm:gap-2">
-          <span className={`text-sm sm:text-base font-bold leading-snug ${side === 'phrase' ? 'lang-font' : ''} ${
+          <span className={`text-sm sm:text-base font-bold leading-snug break-words ${side === 'phrase' ? 'lang-font' : ''} ${
             state === 'matched' ? 'text-ink-700' : ''
           }`}>
             {label}
@@ -277,11 +277,11 @@ export function MatchGame({ items, getWord, languageId, lessonNumber }: MatchGam
               );
             })}
           </svg>
-          <div className="grid grid-cols-2 gap-1.5 sm:gap-3">
-            <div className="space-y-1.5 sm:space-y-3">
+          <div className="flex gap-1.5 sm:gap-3">
+            <div className="flex-1 min-w-0 space-y-1.5 sm:space-y-3">
               {phraseItems.map((item) => renderCard(item, 'phrase'))}
             </div>
-            <div className="space-y-1.5 sm:space-y-3">
+            <div className="flex-1 min-w-0 space-y-1.5 sm:space-y-3">
               {meaningItems.map((item) => renderCard(item, 'meaning'))}
             </div>
           </div>
