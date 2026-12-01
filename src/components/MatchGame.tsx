@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faCheckCircle,
+  faTimesCircle,
   faRotateLeft,
   faHandPointer,
   faFire,
@@ -22,10 +23,7 @@ type CardState = 'idle' | 'selected' | 'matched' | 'wrong';
 
 interface CardVisual {
   state: CardState;
-  pairHue: number | null;
 }
-
-const PAIR_HUES = [0, 30, 60, 100, 150, 200, 260, 310];
 
 function shuffle<T>(list: T[], seed: number): T[] {
   const arr = [...list];
@@ -99,13 +97,10 @@ export function MatchGame({ items, getWord, languageId, lessonNumber }: MatchGam
   };
 
   const visualFor = (item: LessonContent, side: Side): CardVisual => {
-    if (matchedIds.has(item.id)) {
-      const idx = items.findIndex((i) => i.id === item.id);
-      return { state: 'matched', pairHue: PAIR_HUES[idx % PAIR_HUES.length] };
-    }
-    if (wrongIds.has(item.id)) return { state: 'wrong', pairHue: null };
-    if (selection === `${side}:${item.id}`) return { state: 'selected', pairHue: null };
-    return { state: 'idle', pairHue: null };
+    if (matchedIds.has(item.id)) return { state: 'matched' };
+    if (wrongIds.has(item.id)) return { state: 'wrong' };
+    if (selection === `${side}:${item.id}`) return { state: 'selected' };
+    return { state: 'idle' };
   };
 
   const accuracy = mistakes + matchedIds.size === 0 ? 100 : Math.round((matchedIds.size / (matchedIds.size + mistakes)) * 100);
@@ -129,6 +124,8 @@ export function MatchGame({ items, getWord, languageId, lessonNumber }: MatchGam
     switch (state) {
       case 'selected':
         return 'border-forest-600 bg-forest-100 shadow-md scale-[1.03] -translate-y-0.5';
+      case 'matched':
+        return 'border-forest-500 bg-forest-50';
       case 'wrong':
         return 'border-kanga-500 bg-kanga-50 shake';
       case 'idle':
@@ -138,22 +135,14 @@ export function MatchGame({ items, getWord, languageId, lessonNumber }: MatchGam
   };
 
   const renderCard = (item: LessonContent, side: Side) => {
-    const { state, pairHue } = visualFor(item, side);
+    const { state } = visualFor(item, side);
     const label = side === 'phrase' ? getWord(item) : item.english;
-    const matchedStyle =
-      state === 'matched' && pairHue !== null
-        ? {
-            backgroundColor: `hsl(${pairHue} 55% 95%)`,
-            borderColor: `hsl(${pairHue} 45% 72%)`,
-          }
-        : undefined;
 
     const card = (
       <button
         type="button"
         onClick={() => handleSelect(item, side)}
         disabled={state === 'matched'}
-        style={matchedStyle}
         className={`${cardBase} ${stateClass(state)} ${
           state === 'matched' ? 'cursor-default opacity-80' : ''
         }`}
@@ -165,10 +154,13 @@ export function MatchGame({ items, getWord, languageId, lessonNumber }: MatchGam
             {label}
           </span>
           {state === 'matched' && (
-            <FontAwesomeIcon icon={faCheckCircle} className="text-lg flex-shrink-0" style={{ color: pairHue !== null ? `hsl(${pairHue} 45% 40%)` : undefined }} />
+            <FontAwesomeIcon icon={faCheckCircle} className="text-lg text-forest-600 flex-shrink-0" />
+          )}
+          {state === 'wrong' && (
+            <FontAwesomeIcon icon={faTimesCircle} className="text-lg text-kanga-600 flex-shrink-0" />
           )}
         </span>
-        {state === 'matched' && (
+        {(state === 'matched' || state === 'wrong') && (
           <span
             className="absolute inset-0 rounded-xl pointer-events-none"
             style={{ animation: 'matchPop 0.35s ease-out' }}
