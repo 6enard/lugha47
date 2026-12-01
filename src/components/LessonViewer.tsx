@@ -25,6 +25,7 @@ import {
   kalenjinLessonConversationAudio,
   kalenjinWordVariants,
 } from '../lib/audio';
+import { useMergedAudio } from '../lib/mergedAudio';
 
 interface LessonViewerProps {
   languageId: string;
@@ -46,6 +47,15 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
   const [quizQuestions, setQuizQuestions] = useState<QuizQuestion[]>([]);
   const [sentenceExercises, setSentenceExercises] = useState<SentenceExercise[]>([]);
   const [bestScores, setBestScores] = useState<Record<string, number>>({});
+
+  const fullConvUrls = (() => {
+    if (languageId !== 'kalenjin' || !selectedLesson || selectedLesson.id === 'lesson-1') return [];
+    const m = selectedLesson.id.match(/\d+/);
+    const lessonNumber = m ? parseInt(m[0], 10) : 0;
+    const turns = selectedLesson.content.filter((c) => c.section === 'conversation');
+    return turns.map((_, i) => kalenjinLessonConversationAudio(lessonNumber, i + 1));
+  })();
+  const mergedFullConv = useMergedAudio(fullConvUrls);
 
   useEffect(() => {
     const loadLessons = async () => {
@@ -212,6 +222,11 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
           ? kalenjinLessonConversationAudio(lessonNumber, n)
           : kalenjinConversationAudio(n);
       const wordAudioOpts = { lessonNumber: lessonNumber || undefined };
+      const fullConversationSrc = languageId !== 'kalenjin'
+        ? undefined
+        : selectedLesson.id === 'lesson-1'
+          ? convAudio(conversationTurns.length + 1)
+          : mergedFullConv.src ?? convAudio(conversationTurns.length + 1);
       const totalSteps =
         conversationTurns.length +
         (hasFullConversation ? 1 : 0) +
@@ -364,7 +379,7 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
               </div>
 
               <div className="mt-4">
-                <PronunciationStudio audioSrc={languageId === 'kalenjin' ? convAudio(conversationTurns.length + 1) : undefined} />
+                <PronunciationStudio audioSrc={fullConversationSrc} />
               </div>
             </div>
           )}
