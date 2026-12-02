@@ -153,15 +153,15 @@ const allWords = [
   ...elevenToNineteen,
   ...twentyToTwentyNine,
   ...roundNumbers,
-].map(([w]) => w);
+].map(([w]) => applyCircumflex(w));
 
-const unitWords = [...zero, ...oneToTen].map(([w]) => w);
+const unitWords = [...zero, ...oneToTen].map(([w]) => applyCircumflex(w));
 
 export const kikuyuNumbersQuiz: KikuyuNumberQuiz[] = (() => {
   const samples: QuizSample[] = [];
 
   // Section 1: zero to ten
-  samples.push({ question: 'Zero', answer: 'Noti', pool: unitWords });
+  samples.push({ question: 'Zero', answer: applyCircumflex('Noti / Ki^bu^gu^'), pool: unitWords });
   for (const [word, english] of oneToTen) {
     samples.push({ question: english, answer: word, pool: unitWords });
   }

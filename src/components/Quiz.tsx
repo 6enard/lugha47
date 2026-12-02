@@ -151,6 +151,20 @@ export function Quiz({ questions, languageId, onComplete, onRetry, onBackToLesso
 
   const isCorrectAnswer = selectedAnswer === languageId;
 
+  // Show each distinct answer text only once and drop empty slots, so a
+  // question can never display the same option twice or a blank choice.
+  const visibleOptions = (() => {
+    if (!currentQuestion) return [] as Array<[string, string]>;
+    const seen = new Set<string>();
+    const out: Array<[string, string]> = [];
+    for (const [lang, translation] of Object.entries(currentQuestion.options)) {
+      if (!translation || seen.has(translation)) continue;
+      seen.add(translation);
+      out.push([lang, translation]);
+    }
+    return out;
+  })();
+
   return (
     <div className="screen-enter max-w-2xl mx-auto pb-32">
       {/* Top bar: question count + score */}
@@ -190,7 +204,7 @@ export function Quiz({ questions, languageId, onComplete, onRetry, onBackToLesso
         )}
 
         <div className="space-y-3">
-          {Object.entries(currentQuestion.options).map(([lang, translation]) => {
+          {visibleOptions.map(([lang, translation]) => {
             const isCorrect = lang === languageId;
             const isSelected = selectedAnswer === lang;
 

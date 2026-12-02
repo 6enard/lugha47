@@ -27,6 +27,7 @@ import {
   kikuyuNumberAudio,
 } from '../lib/audio';
 import { useMergedAudio } from '../lib/mergedAudio';
+import { applyCircumflex } from '../lib/kikuyuText';
 
 interface LessonViewerProps {
   languageId: string;
@@ -181,7 +182,7 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
   const getLanguageWord = (card: LessonContent) => {
     switch (languageId) {
       case 'kalenjin': return card.kalenjin;
-      case 'kikuyu': return card.kikuyu;
+      case 'kikuyu': return applyCircumflex(card.kikuyu);
       case 'luo': return card.luo;
       case 'kamba': return card.kamba;
       case 'luhya': return card.luhya;
