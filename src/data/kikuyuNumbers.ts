@@ -52,30 +52,30 @@ const oneToTen: [string, string][] = [
   ['Iku^mi', 'Ten'],
 ];
 const elevenToNineteen: [string, string][] = [
-  ['Ikumi na Imwe', 'Eleven'],
-  ['Ikumi na Igiri', 'Twelve'],
-  ['Ikumi na Ithatu', 'Thirteen'],
-  ['Ikumi na Inya', 'Fourteen'],
-  ['Ikumi na Ithano', 'Fifteen'],
-  ['Ikumi na Ithathatu', 'Sixteen'],
-  ['Ikumi na Mu^gwanja', 'Seventeen'],
-  ['Ikumi na Inyanya', 'Eighteen'],
-  ['Ikumi na Kenda', 'Nineteen'],
+  ['Iku^mi na I^mwe', 'Eleven'],
+  ['Iku^mi na Igi^ri^', 'Twelve'],
+  ['Iku^mi na Ithatu^', 'Thirteen'],
+  ['Iku^mi na Inya', 'Fourteen'],
+  ['Iku^mi na Ithano', 'Fifteen'],
+  ['Iku^mi na Ithathatu^', 'Sixteen'],
+  ['Iku^mi na Mu^gwanja', 'Seventeen'],
+  ['Iku^mi na Inyanya', 'Eighteen'],
+  ['Iku^mi na Kenda', 'Nineteen'],
 ];
 const twentyToTwentyNine: [string, string][] = [
   ['Mi^rongo Ii^ri^', 'Twenty'],
-  ['Mi^rongo Ii^ri^ na Imwe', 'Twenty-one'],
-  ['Mi^rongo Ii^ri^ na Igiri', 'Twenty-two'],
-  ['Mi^rongo Ii^ri^ na Ithatu', 'Twenty-three'],
+  ['Mi^rongo Ii^ri^ na I^mwe', 'Twenty-one'],
+  ['Mi^rongo Ii^ri^ na Igi^ri^', 'Twenty-two'],
+  ['Mi^rongo Ii^ri^ na Ithatu^', 'Twenty-three'],
   ['Mi^rongo Ii^ri^ na Inya', 'Twenty-four'],
   ['Mi^rongo Ii^ri^ na Ithano', 'Twenty-five'],
-  ['Mi^rongo Ii^ri^ na Ithathatu', 'Twenty-six'],
+  ['Mi^rongo Ii^ri^ na Ithathatu^', 'Twenty-six'],
   ['Mi^rongo Ii^ri^ na Mu^gwanja', 'Twenty-seven'],
   ['Mi^rongo Ii^ri^ na Inyanya', 'Twenty-eight'],
   ['Mi^rongo Ii^ri^ na Kenda', 'Twenty-nine'],
 ];
 const roundNumbers: [string, string][] = [
-  ['Mi^rongo Ithatu', 'Thirty'],
+  ['Mi^rongo Ithatu^', 'Thirty'],
   ['Mi^rongo Ina', 'Forty'],
   ['Mi^rongo Ithano', 'Fifty'],
   ['Mi^rongo Itandatu^', 'Sixty'],
@@ -91,11 +91,11 @@ const roundNumbers: [string, string][] = [
   ['Magana Mu^gwanja', 'Seven hundred'],
   ['Magana Manana', 'Eight hundred'],
   ['Magana Kenda', 'Nine hundred'],
-  ['Ngiri Imwe', 'One thousand'],
+  ['Ngiri I^mwe', 'One thousand'],
   ['Ngiri Igi^ri^', 'Two thousand'],
-  ['Ngiri Igana ri Imwe', 'One hundred thousand'],
+  ['Ngiri Igana ri I^mwe', 'One hundred thousand'],
   ['Ngiri Magana Meeri', 'Two hundred thousand'],
-  ['Mirioni Imwe', 'One million'],
+  ['Mirioni I^mwe', 'One million'],
 ];
 
 const empty = {
@@ -147,15 +147,25 @@ interface QuizSample {
   pool: string[];
 }
 
-const allWords = [
+const allNumberRows = [
   ...zero,
   ...oneToTen,
   ...elevenToNineteen,
   ...twentyToTwentyNine,
   ...roundNumbers,
-].map(([w]) => applyCircumflex(w));
+];
+
+const allWords = allNumberRows.map(([w]) => applyCircumflex(w));
 
 const unitWords = [...zero, ...oneToTen].map(([w]) => applyCircumflex(w));
+
+// Quiz answers come from the same table the lesson displays, so a question can
+// never mark a differently-spelled word as correct.
+const wordFor = (english: string): string => {
+  const row = allNumberRows.find(([, e]) => e === english);
+  if (!row) throw new Error(`No Kikuyu number for "${english}"`);
+  return applyCircumflex(row[0]);
+};
 
 export const kikuyuNumbersQuiz: KikuyuNumberQuiz[] = (() => {
   const samples: QuizSample[] = [];
@@ -163,38 +173,38 @@ export const kikuyuNumbersQuiz: KikuyuNumberQuiz[] = (() => {
   // Section 1: zero to ten
   samples.push({ question: 'Zero', answer: applyCircumflex('Noti / Ki^bu^gu^'), pool: unitWords });
   for (const [word, english] of oneToTen) {
-    samples.push({ question: english, answer: word, pool: unitWords });
+    samples.push({ question: english, answer: applyCircumflex(word), pool: unitWords });
   }
 
   // Section 2: the 11-19 pattern ("ikumi" = ten, plus the unit with "na")
-  samples.push({ question: 'Eleven', answer: applyCircumflex('Ikumi na Imwe'), pool: allWords });
-  samples.push({ question: 'Fourteen', answer: applyCircumflex('Ikumi na Inya'), pool: allWords });
-  samples.push({ question: 'Eighteen', answer: applyCircumflex('Ikumi na Inyanya'), pool: allWords });
+  samples.push({ question: 'Eleven', answer: wordFor('Eleven'), pool: allWords });
+  samples.push({ question: 'Fourteen', answer: wordFor('Fourteen'), pool: allWords });
+  samples.push({ question: 'Eighteen', answer: wordFor('Eighteen'), pool: allWords });
   samples.push({
     question: 'Numbers 11 to 19 all start with which word, meaning ten?',
     answer: applyCircumflex('Iku^mi'),
     pool: [applyCircumflex('Mi^rongo'), 'Magana', 'Ngiri', 'Igana', 'Mirioni', applyCircumflex('Ithatu^'), 'Kenda', 'Inya'],
   });
-  samples.push({ question: 'Nineteen', answer: applyCircumflex('Ikumi na Kenda'), pool: allWords });
-  samples.push({ question: 'Twenty', answer: applyCircumflex('Mi^rongo Ii^ri^'), pool: allWords });
+  samples.push({ question: 'Nineteen', answer: wordFor('Nineteen'), pool: allWords });
+  samples.push({ question: 'Twenty', answer: wordFor('Twenty'), pool: allWords });
 
   // Section 3: 21-29 mirrors 11-19
-  samples.push({ question: 'Twenty-one', answer: applyCircumflex('Mi^rongo Ii^ri^ na Imwe'), pool: allWords });
-  samples.push({ question: 'Twenty-five', answer: applyCircumflex('Mi^rongo Ii^ri^ na Ithano'), pool: allWords });
-  samples.push({ question: 'Twenty-nine', answer: applyCircumflex('Mi^rongo Ii^ri^ na Kenda'), pool: allWords });
+  samples.push({ question: 'Twenty-one', answer: wordFor('Twenty-one'), pool: allWords });
+  samples.push({ question: 'Twenty-five', answer: wordFor('Twenty-five'), pool: allWords });
+  samples.push({ question: 'Twenty-nine', answer: wordFor('Twenty-nine'), pool: allWords });
 
   // Section 4: round numbers up to a million
-  samples.push({ question: 'Thirty', answer: applyCircumflex('Mi^rongo Ithatu'), pool: allWords });
-  samples.push({ question: 'Fifty', answer: applyCircumflex('Mi^rongo Ithano'), pool: allWords });
-  samples.push({ question: 'Seventy', answer: applyCircumflex('Mi^rongo Mu^gwanja'), pool: allWords });
-  samples.push({ question: 'One hundred', answer: 'Igana', pool: allWords });
-  samples.push({ question: 'Two hundred', answer: applyCircumflex('Magana Meeri^'), pool: allWords });
-  samples.push({ question: 'Five hundred', answer: 'Magana Matano', pool: allWords });
-  samples.push({ question: 'One thousand', answer: 'Ngiri Imwe', pool: allWords });
-  samples.push({ question: 'Two thousand', answer: applyCircumflex('Ngiri Igi^ri^'), pool: allWords });
-  samples.push({ question: 'One hundred thousand', answer: applyCircumflex('Ngiri Igana ri Imwe'), pool: allWords });
-  samples.push({ question: 'Two hundred thousand', answer: applyCircumflex('Ngiri Magana Meeri'), pool: allWords });
-  samples.push({ question: 'One million', answer: 'Mirioni Imwe', pool: allWords });
+  samples.push({ question: 'Thirty', answer: wordFor('Thirty'), pool: allWords });
+  samples.push({ question: 'Fifty', answer: wordFor('Fifty'), pool: allWords });
+  samples.push({ question: 'Seventy', answer: wordFor('Seventy'), pool: allWords });
+  samples.push({ question: 'One hundred', answer: wordFor('One hundred'), pool: allWords });
+  samples.push({ question: 'Two hundred', answer: wordFor('Two hundred'), pool: allWords });
+  samples.push({ question: 'Five hundred', answer: wordFor('Five hundred'), pool: allWords });
+  samples.push({ question: 'One thousand', answer: wordFor('One thousand'), pool: allWords });
+  samples.push({ question: 'Two thousand', answer: wordFor('Two thousand'), pool: allWords });
+  samples.push({ question: 'One hundred thousand', answer: wordFor('One hundred thousand'), pool: allWords });
+  samples.push({ question: 'Two hundred thousand', answer: wordFor('Two hundred thousand'), pool: allWords });
+  samples.push({ question: 'One million', answer: wordFor('One million'), pool: allWords });
   samples.push({
     question: "Which word means 'hundred'?",
     answer: 'Igana',
