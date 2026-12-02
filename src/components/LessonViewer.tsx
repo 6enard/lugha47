@@ -228,15 +228,39 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
         : selectedLesson.id === 'lesson-1'
           ? convAudio(conversationTurns.length + 1)
           : mergedFullConv.src ?? convAudio(conversationTurns.length + 1);
+
+      // Rows that carry a group id (e.g. the numbers lesson) get one page per
+      // group instead of a single long table.
+      const groupLabels: Record<string, string> = {
+        'zero': 'Zero',
+        '0-10': 'Numbers 0–10',
+        '11-19': 'Numbers 11–19: ikumi + the number',
+        '20': 'Twenty',
+        '21-29': 'Numbers 21–29: the same pattern as 11–19',
+        '30-plus': 'Tens, hundreds, thousands and beyond',
+      };
+      const tableGroups: { key: string; label: string; rows: LessonContent[] }[] = [];
+      tableRows.forEach((row) => {
+        const key = row.group ?? '';
+        const last = tableGroups[tableGroups.length - 1];
+        if (last && last.key === key) last.rows.push(row);
+        else tableGroups.push({ key, label: row.group ? groupLabels[row.group] ?? row.group : '', rows: [row] });
+      });
+
+      const tableStartIdx = conversationTurns.length + (hasFullConversation ? 1 : 0);
       const totalSteps =
         conversationTurns.length +
         (hasFullConversation ? 1 : 0) +
-        (tableRows.length > 0 ? 1 : 0) +
+        tableGroups.length +
         (hasMatch ? 1 : 0);
       const isConversationStep = sectionStep < conversationTurns.length;
       const isFullConversationStep = !isConversationStep && hasFullConversation && sectionStep === conversationTurns.length;
-      const isMatchStep = !isConversationStep && hasMatch && sectionStep === totalSteps - 1;
-      const isTableStep = !isConversationStep && !isFullConversationStep && !isMatchStep && tableRows.length > 0;
+      const isMatchStep = !isConversationStep && !isFullConversationStep && hasMatch && sectionStep === totalSteps - 1;
+      const currentTableGroup =
+        !isConversationStep && !isFullConversationStep && !isMatchStep && sectionStep >= tableStartIdx
+          ? tableGroups[sectionStep - tableStartIdx] ?? null
+          : null;
+      const isTableStep = !!currentTableGroup;
       const isLastStep = sectionStep === totalSteps - 1;
 
       const currentTurn = isConversationStep ? conversationTurns[sectionStep] : null;
@@ -385,15 +409,15 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
             </div>
           )}
 
-          {/* Translation table step */}
-          {isTableStep && (
+          {/* Translation table step(s) — one page per group when grouped */}
+          {isTableStep && currentTableGroup && (
             <div>
               <h3 className="text-lg font-bold text-ink-900 mb-1 flex items-center gap-2">
                 <FontAwesomeIcon icon={faBookOpen} className="text-forest-600" />
-                Translation Table
+                {currentTableGroup.label || 'Translation Table'}
               </h3>
               <p className="text-sm text-ink-500 mb-4">
-                Key {getLanguageName(languageId)} phrases from the greeting sequence and their English meanings.
+                {getLanguageName(languageId)} phrases and their English meanings.
               </p>
               <div className="card overflow-hidden">
                 <div className="overflow-x-auto">
@@ -407,56 +431,33 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
                       </tr>
                     </thead>
                     <tbody>
-                      {(() => {
-                        const groupLabels: Record<string, string> = {
-                          'zero': 'Zero',
-                          '0-10': 'Numbers 0–10',
-                          '11-19': 'Numbers 11–19 (ikumi + the number)',
-                          '20': 'Twenty',
-                          '21-29': 'Numbers 21–29 (same pattern as 11–19)',
-                          '30-plus': 'Tens, hundreds, thousands and beyond',
-                        };
-                        const elements: JSX.Element[] = [];
-                        let lastGroup: string | undefined;
-                        tableRows.forEach((row, idx) => {
-                          if (row.group && row.group !== lastGroup) {
-                            lastGroup = row.group;
-                            elements.push(
-                              <tr key={`group-${row.group}`} className="bg-lake-50">
-                                <td colSpan={4} className="px-4 py-2 text-xs font-bold uppercase tracking-wider text-lake-700">
-                                  {groupLabels[row.group] ?? row.group}
-                                </td>
-                              </tr>
-                            );
-                          }
-                          elements.push(
-                            <tr
-                              key={row.id}
-                              className={idx % 2 === 0 ? 'bg-white' : 'bg-gray-50/60'}
-                            >
-                              <td className="px-4 py-3 text-sm font-bold text-ink-400">{idx + 1}</td>
-                              <td className="px-4 py-3 text-base font-bold lang-font">{getLanguageWord(row)}</td>
-                              <td className="px-4 py-3 text-base text-ink-700">{row.english}</td>
-                              <td className="px-4 py-2">
-                                {languageId === 'kalenjin' ? (
-                                  <PronunciationStudio
-                                    variant="compact"
-                                    variants={kalenjinWordVariants(getLanguageWord(row), wordAudioOpts)}
-                                  />
-                                ) : languageId === 'kikuyu' ? (
-                                  <PronunciationStudio
-                                    variant="compact"
-                                    variants={[{ label: 'Listen', src: kikuyuNumberAudio(getLanguageWord(row)) }]}
-                                  />
-                                ) : (
-                                  <span className="text-xs text-ink-300">—</span>
-                                )}
-                              </td>
-                            </tr>
-                          );
-                        });
-                        return elements;
-                      })()}
+                      {currentTableGroup.rows.map((row, idx) => (
+                        <tr
+                          key={row.id}
+                          className={idx % 2 === 0 ? 'bg-white' : 'bg-gray-50/60'}
+                        >
+                          <td className="px-4 py-3 text-sm font-bold text-ink-400">
+                            {tableRows.indexOf(row) + 1}
+                          </td>
+                          <td className="px-4 py-3 text-base font-bold lang-font">{getLanguageWord(row)}</td>
+                          <td className="px-4 py-3 text-base text-ink-700">{row.english}</td>
+                          <td className="px-4 py-2">
+                            {languageId === 'kalenjin' ? (
+                              <PronunciationStudio
+                                variant="compact"
+                                variants={kalenjinWordVariants(getLanguageWord(row), wordAudioOpts)}
+                              />
+                            ) : languageId === 'kikuyu' ? (
+                              <PronunciationStudio
+                                variant="compact"
+                                variants={[{ label: 'Listen', src: kikuyuNumberAudio(getLanguageWord(row)) }]}
+                              />
+                            ) : (
+                              <span className="text-xs text-ink-300">—</span>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
                     </tbody>
                   </table>
                 </div>
