@@ -221,7 +221,15 @@ export const kikuyuNumbersQuiz: KikuyuNumberQuiz[] = (() => {
     pool: ['Ngiri', 'Igana', 'Magana', applyCircumflex('Mi^rongo'), applyCircumflex('Iku^mi'), applyCircumflex('Mu^gwanja'), 'Inyanya', 'Kenda'],
   });
 
-  return samples.map((s, idx) => {
+  // Keep the quiz to 15 questions, sampled evenly so every section stays
+  // represented.
+  const target = 15;
+  const selected = Array.from(
+    { length: Math.min(target, samples.length) },
+    (_, i) => samples[Math.floor((i * samples.length) / target)]
+  );
+
+  return selected.map((s, idx) => {
     const seen = new Set([s.answer]);
     const distractors: string[] = [];
     for (const w of s.pool) {
