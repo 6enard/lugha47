@@ -128,7 +128,7 @@ export const kikuyuNumbersLesson = {
   id: LESSON_ID,
   title: 'Kikuyu Numbers',
   description: 'From zero to a million: counting patterns in Kikuyu',
-  orderIndex: 2,
+  orderIndex: 1.5,
   languageId: 'kikuyu',
 };
 
