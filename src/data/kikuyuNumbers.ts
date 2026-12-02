@@ -1,4 +1,4 @@
-import { kikuyuNumberAudio } from '../lib/audio';
+import { applyCircumflex } from '../lib/kikuyuText';
 
 export interface KikuyuNumberRow {
   id: string;
@@ -9,12 +9,12 @@ export interface KikuyuNumberRow {
   english: string;
   orderIndex: number;
   // Required by LessonContent shape; unused for this lesson
-  kalenjin: '';
-  luo: '';
-  kamba: '';
-  luhya: '';
-  gusii: '';
-  somali: '';
+  kalenjin: string;
+  luo: string;
+  kamba: string;
+  luhya: string;
+  gusii: string;
+  somali: string;
 }
 
 export interface KikuyuNumberQuiz {
@@ -36,18 +36,20 @@ export interface KikuyuNumberQuiz {
 
 const LESSON_ID = 'kikuyu-numbers';
 
-const zero: [string, string][] = [['Noti', 'Zero']];
+// Spellings written with the ^ shorthand; applyCircumflex turns each ^ into a
+// circumflex on the previous vowel (e.g. "igi^ri^" → "Igĩrĩ").
+const zero: [string, string][] = [['Noti / Ki^bu^gu^', 'Zero']];
 const oneToTen: [string, string][] = [
-  ['Ĩmwe', 'One'],
-  ['Igĩrĩ', 'Two'],
-  ['Ithatũ', 'Three'],
+  ['I^mwe', 'One'],
+  ['Igi^ri^', 'Two'],
+  ['Ithatu^', 'Three'],
   ['Inya', 'Four'],
   ['Ithano', 'Five'],
-  ['Ithathatũ', 'Six'],
-  ['Mũgwanja', 'Seven'],
+  ['Ithathatu^', 'Six'],
+  ['Mu^gwanja', 'Seven'],
   ['Inyanya', 'Eight'],
   ['Kenda', 'Nine'],
-  ['Ikũmi', 'Ten'],
+  ['Iku^mi', 'Ten'],
 ];
 const elevenToNineteen: [string, string][] = [
   ['Ikumi na Imwe', 'Eleven'],
@@ -56,42 +58,42 @@ const elevenToNineteen: [string, string][] = [
   ['Ikumi na Inya', 'Fourteen'],
   ['Ikumi na Ithano', 'Fifteen'],
   ['Ikumi na Ithathatu', 'Sixteen'],
-  ['Ikumi na Mũgwanja', 'Seventeen'],
+  ['Ikumi na Mu^gwanja', 'Seventeen'],
   ['Ikumi na Inyanya', 'Eighteen'],
   ['Ikumi na Kenda', 'Nineteen'],
 ];
 const twentyToTwentyNine: [string, string][] = [
-  ['Mĩrongo Iĩrĩ', 'Twenty'],
-  ['Mĩrongo Iĩrĩ na Imwe', 'Twenty-one'],
-  ['Mĩrongo Iĩrĩ na Igiri', 'Twenty-two'],
-  ['Mĩrongo Iĩrĩ na Ithatu', 'Twenty-three'],
-  ['Mĩrongo Iĩrĩ na Inya', 'Twenty-four'],
-  ['Mĩrongo Iĩrĩ na Ithano', 'Twenty-five'],
-  ['Mĩrongo Iĩrĩ na Ithathatu', 'Twenty-six'],
-  ['Mĩrongo Iĩrĩ na Mũgwanja', 'Twenty-seven'],
-  ['Mĩrongo Iĩrĩ na Inyanya', 'Twenty-eight'],
-  ['Mĩrongo Iĩrĩ na Kenda', 'Twenty-nine'],
+  ['Mi^rongo Ii^ri^', 'Twenty'],
+  ['Mi^rongo Ii^ri^ na Imwe', 'Twenty-one'],
+  ['Mi^rongo Ii^ri^ na Igiri', 'Twenty-two'],
+  ['Mi^rongo Ii^ri^ na Ithatu', 'Twenty-three'],
+  ['Mi^rongo Ii^ri^ na Inya', 'Twenty-four'],
+  ['Mi^rongo Ii^ri^ na Ithano', 'Twenty-five'],
+  ['Mi^rongo Ii^ri^ na Ithathatu', 'Twenty-six'],
+  ['Mi^rongo Ii^ri^ na Mu^gwanja', 'Twenty-seven'],
+  ['Mi^rongo Ii^ri^ na Inyanya', 'Twenty-eight'],
+  ['Mi^rongo Ii^ri^ na Kenda', 'Twenty-nine'],
 ];
 const roundNumbers: [string, string][] = [
-  ['Mĩrongo Ithatu', 'Thirty'],
-  ['Mĩrongo Ina', 'Forty'],
-  ['Mĩrongo Ithano', 'Fifty'],
-  ['Mĩrongo Itandatũ', 'Sixty'],
-  ['Mĩrongo Mũgwanja', 'Seventy'],
-  ['Mĩrongo Inyanya', 'Eighty'],
-  ['Mĩrongo Kenda', 'Ninety'],
+  ['Mi^rongo Ithatu', 'Thirty'],
+  ['Mi^rongo Ina', 'Forty'],
+  ['Mi^rongo Ithano', 'Fifty'],
+  ['Mi^rongo Itandatu^', 'Sixty'],
+  ['Mi^rongo Mu^gwanja', 'Seventy'],
+  ['Mi^rongo Inyanya', 'Eighty'],
+  ['Mi^rongo Kenda', 'Ninety'],
   ['Igana', 'One hundred'],
-  ['Magana Meeri', 'Two hundred'],
-  ['Magana Matatũ', 'Three hundred'],
+  ['Magana Meeri^', 'Two hundred'],
+  ['Magana Matatu^', 'Three hundred'],
   ['Magana Mana', 'Four hundred'],
   ['Magana Matano', 'Five hundred'],
-  ['Magana Matandatũ', 'Six hundred'],
-  ['Magana Mũgwanja', 'Seven hundred'],
+  ['Magana Matandatu^', 'Six hundred'],
+  ['Magana Mu^gwanja', 'Seven hundred'],
   ['Magana Manana', 'Eight hundred'],
   ['Magana Kenda', 'Nine hundred'],
   ['Ngiri Imwe', 'One thousand'],
-  ['Ngiri Igĩrĩ', 'Two thousand'],
-  ['Ngiri Igana na Imwe', 'One hundred thousand'],
+  ['Ngiri Igi^ri^', 'Two thousand'],
+  ['Ngiri Igana ri Imwe', 'One hundred thousand'],
   ['Ngiri Magana Meeri', 'Two hundred thousand'],
   ['Mirioni Imwe', 'One million'],
 ];
@@ -115,7 +117,7 @@ function buildRows(
     lessonId: LESSON_ID,
     section: 'table' as const,
     group,
-    kikuyu,
+    kikuyu: applyCircumflex(kikuyu),
     english,
     orderIndex: startOrder + idx,
     ...empty,
@@ -165,48 +167,48 @@ export const kikuyuNumbersQuiz: KikuyuNumberQuiz[] = (() => {
   }
 
   // Section 2: the 11-19 pattern ("ikumi" = ten, plus the unit with "na")
-  samples.push({ question: 'Eleven', answer: 'Ikumi na Imwe', pool: allWords });
-  samples.push({ question: 'Fourteen', answer: 'Ikumi na Inya', pool: allWords });
-  samples.push({ question: 'Eighteen', answer: 'Ikumi na Inyanya', pool: allWords });
+  samples.push({ question: 'Eleven', answer: applyCircumflex('Ikumi na Imwe'), pool: allWords });
+  samples.push({ question: 'Fourteen', answer: applyCircumflex('Ikumi na Inya'), pool: allWords });
+  samples.push({ question: 'Eighteen', answer: applyCircumflex('Ikumi na Inyanya'), pool: allWords });
   samples.push({
     question: 'Numbers 11 to 19 all start with which word, meaning ten?',
-    answer: 'Ikũmi',
-    pool: ['Mĩrongo', 'Magana', 'Ngiri', 'Igana', 'Mirioni', 'Ithatũ', 'Kenda', 'Inya'],
+    answer: applyCircumflex('Iku^mi'),
+    pool: [applyCircumflex('Mi^rongo'), 'Magana', 'Ngiri', 'Igana', 'Mirioni', applyCircumflex('Ithatu^'), 'Kenda', 'Inya'],
   });
-  samples.push({ question: 'Nineteen', answer: 'Ikumi na Kenda', pool: allWords });
-  samples.push({ question: 'Twenty', answer: 'Mĩrongo Iĩrĩ', pool: allWords });
+  samples.push({ question: 'Nineteen', answer: applyCircumflex('Ikumi na Kenda'), pool: allWords });
+  samples.push({ question: 'Twenty', answer: applyCircumflex('Mi^rongo Ii^ri^'), pool: allWords });
 
   // Section 3: 21-29 mirrors 11-19
-  samples.push({ question: 'Twenty-one', answer: 'Mĩrongo Iĩrĩ na Imwe', pool: allWords });
-  samples.push({ question: 'Twenty-five', answer: 'Mĩrongo Iĩrĩ na Ithano', pool: allWords });
-  samples.push({ question: 'Twenty-nine', answer: 'Mĩrongo Iĩrĩ na Kenda', pool: allWords });
+  samples.push({ question: 'Twenty-one', answer: applyCircumflex('Mi^rongo Ii^ri^ na Imwe'), pool: allWords });
+  samples.push({ question: 'Twenty-five', answer: applyCircumflex('Mi^rongo Ii^ri^ na Ithano'), pool: allWords });
+  samples.push({ question: 'Twenty-nine', answer: applyCircumflex('Mi^rongo Ii^ri^ na Kenda'), pool: allWords });
 
   // Section 4: round numbers up to a million
-  samples.push({ question: 'Thirty', answer: 'Mĩrongo Ithatu', pool: allWords });
-  samples.push({ question: 'Fifty', answer: 'Mĩrongo Ithano', pool: allWords });
-  samples.push({ question: 'Seventy', answer: 'Mĩrongo Mũgwanja', pool: allWords });
+  samples.push({ question: 'Thirty', answer: applyCircumflex('Mi^rongo Ithatu'), pool: allWords });
+  samples.push({ question: 'Fifty', answer: applyCircumflex('Mi^rongo Ithano'), pool: allWords });
+  samples.push({ question: 'Seventy', answer: applyCircumflex('Mi^rongo Mu^gwanja'), pool: allWords });
   samples.push({ question: 'One hundred', answer: 'Igana', pool: allWords });
-  samples.push({ question: 'Two hundred', answer: 'Magana Meeri', pool: allWords });
+  samples.push({ question: 'Two hundred', answer: applyCircumflex('Magana Meeri^'), pool: allWords });
   samples.push({ question: 'Five hundred', answer: 'Magana Matano', pool: allWords });
   samples.push({ question: 'One thousand', answer: 'Ngiri Imwe', pool: allWords });
-  samples.push({ question: 'Two thousand', answer: 'Ngiri Igĩrĩ', pool: allWords });
-  samples.push({ question: 'One hundred thousand', answer: 'Ngiri Igana na Imwe', pool: allWords });
-  samples.push({ question: 'Two hundred thousand', answer: 'Ngiri Magana Meeri', pool: allWords });
+  samples.push({ question: 'Two thousand', answer: applyCircumflex('Ngiri Igi^ri^'), pool: allWords });
+  samples.push({ question: 'One hundred thousand', answer: applyCircumflex('Ngiri Igana ri Imwe'), pool: allWords });
+  samples.push({ question: 'Two hundred thousand', answer: applyCircumflex('Ngiri Magana Meeri'), pool: allWords });
   samples.push({ question: 'One million', answer: 'Mirioni Imwe', pool: allWords });
   samples.push({
     question: "Which word means 'hundred'?",
     answer: 'Igana',
-    pool: ['Ngiri', 'Magana', 'Mirioni', 'Mĩrongo', 'Ikũmi', 'Meeri', 'Iĩrĩ', 'Ithatũ'],
+    pool: ['Ngiri', 'Magana', 'Mirioni', applyCircumflex('Mi^rongo'), applyCircumflex('Iku^mi'), 'Meeri', applyCircumflex('Ii^ri^'), applyCircumflex('Ithatu^')],
   });
   samples.push({
     question: "Which word means 'thousand'?",
     answer: 'Ngiri',
-    pool: ['Igana', 'Magana', 'Mirioni', 'Mĩrongo', 'Ikũmi', 'Meeri', 'Iĩrĩ', 'Ithatũ'],
+    pool: ['Igana', 'Magana', 'Mirioni', applyCircumflex('Mi^rongo'), applyCircumflex('Iku^mi'), 'Meeri', applyCircumflex('Ii^ri^'), applyCircumflex('Ithatu^')],
   });
   samples.push({
     question: "Which word means 'million'?",
     answer: 'Mirioni',
-    pool: ['Ngiri', 'Igana', 'Magana', 'Mĩrongo', 'Ikũmi', 'Mũgwanja', 'Inyanya', 'Kenda'],
+    pool: ['Ngiri', 'Igana', 'Magana', applyCircumflex('Mi^rongo'), applyCircumflex('Iku^mi'), applyCircumflex('Mu^gwanja'), 'Inyanya', 'Kenda'],
   });
 
   return samples.map((s, idx) => {

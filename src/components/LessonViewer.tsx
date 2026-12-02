@@ -24,6 +24,7 @@ import {
   kalenjinConversationAudio,
   kalenjinLessonConversationAudio,
   kalenjinWordVariants,
+  kikuyuNumberAudio,
 } from '../lib/audio';
 import { useMergedAudio } from '../lib/mergedAudio';
 
@@ -441,6 +442,11 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
                                   <PronunciationStudio
                                     variant="compact"
                                     variants={kalenjinWordVariants(getLanguageWord(row), wordAudioOpts)}
+                                  />
+                                ) : languageId === 'kikuyu' ? (
+                                  <PronunciationStudio
+                                    variant="compact"
+                                    variants={[{ label: 'Listen', src: kikuyuNumberAudio(getLanguageWord(row)) }]}
                                   />
                                 ) : (
                                   <span className="text-xs text-ink-300">—</span>

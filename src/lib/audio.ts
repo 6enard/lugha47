@@ -1,10 +1,13 @@
 const AUDIO_BASE = '/audio';
 
 // Kikuyu number word audio: files live in /audio/kikuyu/lesson-numbers/, named
-// after the phrase with underscores (e.g. "ikumi_na_imwe.m4a"). Files are added
-// gradually; missing ones surface as "Audio not added yet".
+// after the phrase with underscores and plain letters (accents are stripped,
+// e.g. "Igĩrĩ" → "igiri.m4a"). Files are added gradually; missing ones surface
+// as "Audio not added yet".
 export function kikuyuNumberAudio(phrase: string): string {
   const file = phrase
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .replace(/[^\p{L}\p{N}\s]/gu, '')
     .trim()
