@@ -11,10 +11,15 @@ import {
   kikuyuAlphabetContent,
   kikuyuAlphabetQuiz,
 } from '../data/kikuyuAlphabet';
+import {
+  kikuyuNumbersLesson,
+  kikuyuNumbersContent,
+  kikuyuNumbersQuiz,
+} from '../data/kikuyuNumbers';
 
 const SEED_FLAG_KEY = 'lugha47_seeded';
 const SEED_VERSION_KEY = 'lugha47_seed_version';
-const CURRENT_SEED_VERSION = '15';
+const CURRENT_SEED_VERSION = '16';
 
 export async function seedFirestoreIfEmpty(): Promise<void> {
   if (sessionStorage.getItem(SEED_FLAG_KEY) && sessionStorage.getItem(SEED_VERSION_KEY) === CURRENT_SEED_VERSION) {
@@ -29,9 +34,9 @@ export async function seedFirestoreIfEmpty(): Promise<void> {
       console.log(isNewSeed ? 'Re-syncing Firestore with updated data...' : 'Firestore is empty — seeding from static data...');
 
       const collections = ['languages', 'lessons', 'lessonContent', 'quizQuestions'] as const;
-      const mergedLessons = [...(staticData.lessons as any[]), kikuyuAlphabetLesson];
-      const mergedContent = [...(staticData.lessonContent as any[]), ...kikuyuAlphabetContent];
-      const mergedQuiz = [...((staticData.quizQuestions || []) as any[]), ...kikuyuAlphabetQuiz];
+      const mergedLessons = [...(staticData.lessons as any[]), kikuyuAlphabetLesson, kikuyuNumbersLesson];
+      const mergedContent = [...(staticData.lessonContent as any[]), ...kikuyuAlphabetContent, ...kikuyuNumbersContent];
+      const mergedQuiz = [...((staticData.quizQuestions || []) as any[]), ...kikuyuAlphabetQuiz, ...kikuyuNumbersQuiz];
       const validIds: Record<string, Set<string>> = {
         languages: new Set(staticData.languages.map((l) => l.id)),
         lessons: new Set(mergedLessons.map((l) => l.id)),

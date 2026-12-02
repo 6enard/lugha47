@@ -15,14 +15,19 @@ import {
   kikuyuAlphabetContent,
   kikuyuAlphabetQuiz,
 } from '../data/kikuyuAlphabet';
+import {
+  kikuyuNumbersLesson,
+  kikuyuNumbersContent,
+  kikuyuNumbersQuiz,
+} from '../data/kikuyuNumbers';
 
 const sharedLessons = (staticData.lessons as Lesson[]).sort((a, b) => a.orderIndex - b.orderIndex);
 const sharedContent = staticData.lessonContent as LessonContent[];
 const sharedQuiz = (staticData.quizQuestions || []) as QuizQuestion[];
 
-const allLessons = [...sharedLessons, kikuyuAlphabetLesson].sort((a, b) => a.orderIndex - b.orderIndex);
-const allContent = [...sharedContent, ...kikuyuAlphabetContent] as LessonContent[];
-const allQuiz = [...sharedQuiz, ...kikuyuAlphabetQuiz] as QuizQuestion[];
+const allLessons = [...sharedLessons, kikuyuAlphabetLesson, kikuyuNumbersLesson].sort((a, b) => a.orderIndex - b.orderIndex);
+const allContent = [...sharedContent, ...kikuyuAlphabetContent, ...kikuyuNumbersContent] as LessonContent[];
+const allQuiz = [...sharedQuiz, ...kikuyuAlphabetQuiz, ...kikuyuNumbersQuiz] as QuizQuestion[];
 
 const languageLessons: Record<string, Lesson[]> = {};
 for (const lesson of allLessons) {
@@ -67,6 +72,8 @@ export interface LessonContent {
   english: string;
   orderIndex: number;
   section?: 'conversation' | 'table' | 'match' | 'alphabet';
+  /** Sub-grouping within a section, e.g. "0-10" / "11-19" blocks in the numbers lesson. */
+  group?: string;
   kind?: 'letter' | 'vowel' | 'syllable';
   speaker?: string;
 }

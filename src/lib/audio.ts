@@ -1,5 +1,17 @@
 const AUDIO_BASE = '/audio';
 
+// Kikuyu number word audio: files live in /audio/kikuyu/lesson-numbers/, named
+// after the phrase with underscores (e.g. "ikumi_na_imwe.m4a"). Files are added
+// gradually; missing ones surface as "Audio not added yet".
+export function kikuyuNumberAudio(phrase: string): string {
+  const file = phrase
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s]/gu, '')
+    .trim()
+    .replace(/\s+/g, '_');
+  return `${AUDIO_BASE}/kikuyu/lesson-numbers/${file}.m4a`;
+}
+
 // Per-line conversation audio, namespaced by language and lesson:
 //   lesson 1: "kalenjin_conversation_1.m4a" ... "kalenjin_conversation_7.m4a"
 //   lesson 2+: "kalenjin_lesson_2_conversation_1.m4a" ... (last file = full read-through)

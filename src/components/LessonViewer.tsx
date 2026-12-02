@@ -406,26 +406,51 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
                       </tr>
                     </thead>
                     <tbody>
-                      {tableRows.map((row, idx) => (
-                        <tr
-                          key={row.id}
-                          className={idx % 2 === 0 ? 'bg-white' : 'bg-gray-50/60'}
-                        >
-                          <td className="px-4 py-3 text-sm font-bold text-ink-400">{idx + 1}</td>
-                          <td className="px-4 py-3 text-base font-bold lang-font">{getLanguageWord(row)}</td>
-                          <td className="px-4 py-3 text-base text-ink-700">{row.english}</td>
-                          <td className="px-4 py-2">
-                            {languageId === 'kalenjin' ? (
-                              <PronunciationStudio
-                                variant="compact"
-                                variants={kalenjinWordVariants(getLanguageWord(row), wordAudioOpts)}
-                              />
-                            ) : (
-                              <span className="text-xs text-ink-300">—</span>
-                            )}
-                          </td>
-                        </tr>
-                      ))}
+                      {(() => {
+                        const groupLabels: Record<string, string> = {
+                          'zero': 'Zero',
+                          '0-10': 'Numbers 0–10',
+                          '11-19': 'Numbers 11–19 (ikumi + the number)',
+                          '20': 'Twenty',
+                          '21-29': 'Numbers 21–29 (same pattern as 11–19)',
+                          '30-plus': 'Tens, hundreds, thousands and beyond',
+                        };
+                        const elements: JSX.Element[] = [];
+                        let lastGroup: string | undefined;
+                        tableRows.forEach((row, idx) => {
+                          if (row.group && row.group !== lastGroup) {
+                            lastGroup = row.group;
+                            elements.push(
+                              <tr key={`group-${row.group}`} className="bg-lake-50">
+                                <td colSpan={4} className="px-4 py-2 text-xs font-bold uppercase tracking-wider text-lake-700">
+                                  {groupLabels[row.group] ?? row.group}
+                                </td>
+                              </tr>
+                            );
+                          }
+                          elements.push(
+                            <tr
+                              key={row.id}
+                              className={idx % 2 === 0 ? 'bg-white' : 'bg-gray-50/60'}
+                            >
+                              <td className="px-4 py-3 text-sm font-bold text-ink-400">{idx + 1}</td>
+                              <td className="px-4 py-3 text-base font-bold lang-font">{getLanguageWord(row)}</td>
+                              <td className="px-4 py-3 text-base text-ink-700">{row.english}</td>
+                              <td className="px-4 py-2">
+                                {languageId === 'kalenjin' ? (
+                                  <PronunciationStudio
+                                    variant="compact"
+                                    variants={kalenjinWordVariants(getLanguageWord(row), wordAudioOpts)}
+                                  />
+                                ) : (
+                                  <span className="text-xs text-ink-300">—</span>
+                                )}
+                              </td>
+                            </tr>
+                          );
+                        });
+                        return elements;
+                      })()}
                     </tbody>
                   </table>
                 </div>
