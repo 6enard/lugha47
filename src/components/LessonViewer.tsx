@@ -424,7 +424,6 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
                   <table className="w-full text-left">
                     <thead>
                       <tr className="bg-forest-50 text-forest-800">
-                        <th className="px-4 py-3 text-xs font-bold uppercase tracking-wider w-12">#</th>
                         <th className="px-4 py-3 text-xs font-bold uppercase tracking-wider">{getLanguageName(languageId)}</th>
                         <th className="px-4 py-3 text-xs font-bold uppercase tracking-wider">English</th>
                         <th className="px-4 py-3 text-xs font-bold uppercase tracking-wider">Pronounce</th>
@@ -436,9 +435,6 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
                           key={row.id}
                           className={idx % 2 === 0 ? 'bg-white' : 'bg-gray-50/60'}
                         >
-                          <td className="px-4 py-3 text-sm font-bold text-ink-400">
-                            {tableRows.indexOf(row) + 1}
-                          </td>
                           <td className="px-4 py-3 text-base font-bold lang-font">{getLanguageWord(row)}</td>
                           <td className="px-4 py-3 text-base text-ink-700">{row.english}</td>
                           <td className="px-4 py-2">
