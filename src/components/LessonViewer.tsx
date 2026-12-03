@@ -25,6 +25,10 @@ import {
   kalenjinLessonConversationAudio,
   kalenjinWordVariants,
   kikuyuNumberAudio,
+  kikuyuAlphabetAudio,
+  kikuyuVowelRowAudio,
+  kikuyuSyllableSetAudio,
+  prefetchAudio,
 } from '../lib/audio';
 import { useMergedAudio } from '../lib/mergedAudio';
 import { applyCircumflex } from '../lib/kikuyuText';
@@ -103,7 +107,52 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
       setCardIndex(0);
       setSectionStep(0);
       setViewMode('detail');
+      prefetchLessonAudio(lesson);
     }
+  };
+
+  // Warm the browser cache with every audio file the lesson can play, so
+  // nothing has to download when the learner taps Listen.
+  const prefetchLessonAudio = (lesson: LessonWithContent) => {
+    const lessonNumber = (() => {
+      const m = lesson.id.match(/\d+/);
+      return m ? parseInt(m[0], 10) : 0;
+    })();
+    const urls: string[] = [];
+
+    const conversationTurns = lesson.content.filter((c) => c.section === 'conversation');
+    conversationTurns.forEach((_, i) => {
+      urls.push(
+        languageId === 'kalenjin' && lesson.id !== 'lesson-1'
+          ? kalenjinLessonConversationAudio(lessonNumber, i + 1)
+          : kalenjinConversationAudio(i + 1)
+      );
+    });
+    if (languageId === 'kalenjin' && conversationTurns.length > 0) {
+      urls.push(
+        lesson.id === 'lesson-1'
+          ? kalenjinConversationAudio(conversationTurns.length + 1)
+          : kalenjinLessonConversationAudio(lessonNumber, conversationTurns.length + 1)
+      );
+    }
+
+    for (const row of lesson.content) {
+      if (languageId === 'kikuyu' && row.section === 'alphabet') {
+        if (row.kind === 'letter') urls.push(kikuyuAlphabetAudio());
+        else if (row.kind === 'vowel') urls.push(kikuyuVowelRowAudio());
+        else if (row.kind === 'syllable') {
+          urls.push(kikuyuSyllableSetAudio(row.kikuyu.replace(/[aeiouîû]$/, '')));
+        }
+      } else if (languageId === 'kikuyu' && row.section === 'table') {
+        urls.push(kikuyuNumberAudio(applyCircumflex(row.kikuyu)));
+      } else if (languageId === 'kalenjin') {
+        for (const v of kalenjinWordVariants(getLanguageWord(row), { lessonNumber: lessonNumber || undefined })) {
+          urls.push(v.src);
+        }
+      }
+    }
+
+    prefetchAudio(urls);
   };
 
   const handleStartSentences = () => {

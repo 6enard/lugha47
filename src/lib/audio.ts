@@ -42,6 +42,19 @@ export function kikuyuAlphabetAudio(): string {
   return `${AUDIO_BASE}/kikuyu/alphabet/kikuyu_alphabet.m4a`;
 }
 
+// Starts downloading audio files into the browser cache so they play
+// instantly later. Uses fetch so parallel requests share connections; failures
+// are ignored because playback itself is the fallback.
+const prefetched = new Set<string>();
+
+export function prefetchAudio(urls: string[]): void {
+  for (const url of urls) {
+    if (!url || prefetched.has(url)) continue;
+    prefetched.add(url);
+    fetch(url).catch(() => undefined);
+  }
+}
+
 // Checks whether an audio file exists by trying to load its metadata.
 // A slow connection can miss the deadline, so we retry before declaring the
 // file missing, and remember files that were already confirmed once.
