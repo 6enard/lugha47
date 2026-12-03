@@ -43,7 +43,11 @@ export function kikuyuAlphabetAudio(): string {
 }
 
 // Checks whether an audio file exists by trying to load its metadata.
-export function probeAudio(src: string): Promise<boolean> {
+// A slow connection can miss the deadline, so we retry before declaring the
+// file missing, and remember files that were already confirmed once.
+const confirmedAvailable = new Set<string>();
+
+function probeOnce(src: string, timeoutMs: number): Promise<boolean> {
   return new Promise((resolve) => {
     const audio = document.createElement('audio');
     audio.preload = 'metadata';
@@ -56,9 +60,20 @@ export function probeAudio(src: string): Promise<boolean> {
     };
     audio.onloadedmetadata = () => done(true);
     audio.onerror = () => done(false);
-    setTimeout(() => done(false), 5000);
+    setTimeout(() => done(false), timeoutMs);
     audio.src = src;
   });
+}
+
+export async function probeAudio(src: string): Promise<boolean> {
+  if (confirmedAvailable.has(src)) return true;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    if (await probeOnce(src, 10000)) {
+      confirmedAvailable.add(src);
+      return true;
+    }
+  }
+  return false;
 }
 
 export interface WordVariant {

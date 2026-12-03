@@ -174,14 +174,8 @@ export function PronunciationStudio({ audioSrc, variants, variant = 'full' }: Pr
       key={s.src}
       type="button"
       onClick={() => handleListen(idx)}
-      disabled={probing || !s.available}
-      title={
-        probing
-          ? 'Checking for audio…'
-          : s.available
-            ? `Listen to "${s.label}"`
-            : 'Audio file not added yet'
-      }
+      disabled={false}
+      title={`Listen to "${s.label}"`}
       className={`btn btn-secondary flex items-center gap-2 ${
         compact ? 'px-3 py-2 text-sm' : 'px-4 py-2.5'
       } ${playing === 'native' && activeVariant === idx ? 'ring-2 ring-forest-300' : ''}`}
@@ -247,10 +241,8 @@ export function PronunciationStudio({ audioSrc, variants, variant = 'full' }: Pr
     <span className="text-xs font-semibold text-kanga-600">Recording… tap again to stop</span>
   ) : recordError ? (
     <span className="text-xs text-kanga-600">{recordError}</span>
-  ) : !anyAvailable ? (
-    probing ? null : (
-      <span className="text-xs text-ink-400">Audio not added yet</span>
-    )
+  ) : !anyAvailable && !probing && nativeError ? (
+    <span className="text-xs text-ink-400">Audio not added yet</span>
   ) : recordedUrl ? (
     <span className="text-xs text-ink-400">Play yourself back, or compare with the original.</span>
   ) : compact ? null : (
