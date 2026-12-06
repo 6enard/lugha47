@@ -25,6 +25,7 @@
 - Missing audio files show "Audio not added yet" instead of an error — allows gradual file addition.
 - Quizzes accessible via a button at the bottom of a lesson page.
 - Clean table layout for phrase lists; numbered rows pairing Kalenjin phrase with English meaning.
+- Conversation speakers now shown as cartoon avatar characters instead of letter-in-colored-circle; each speaker gets a consistent, deterministic character (face, skin tone, shirt color, hairstyle derived from their name) so the same person looks identical across all lines and the full-conversation view.
 
 ## Decisions, constraints & rationale
 
@@ -38,6 +39,9 @@
 - Audio feature is scoped to Lesson 1 only (per user request).
 - Microphone recording requires HTTPS or localhost — browsers block mic access otherwise.
 - User manually adds audio files; code gracefully handles missing files.
+- "Dynamic sounds": conversation lines auto-play their recording as each line is revealed, with a Sound on/off toggle beside the conversation intro. Manual Listen/Record/Compare buttons unchanged.
+- Browser autoplay policy: audio only plays automatically after user interaction with the page; opening a lesson via tap satisfies this, but the very first line on a fresh page load may need a tap.
+- Fixed a database sync bug: a quiz question carried an empty audio field the database rejected, causing "Auto-seed failed" and blocking lesson/quiz saves; empty audio fields no longer break syncing.
 
 ## Open questions & assumptions
 
@@ -45,4 +49,5 @@
 - Whether additional Kalenjin lessons will follow the same sections pattern or revert to flashcards.
 - Whether the matching exercise is specific to Lesson 1 or will appear in other lessons.
 - Whether the app will support other languages beyond Kalenjin (structure is language-agnostic but only Kalenjin is seeded).
-- No explicit styling system or design tokens requested; UI uses default component styling.
+- Whether auto-play of conversation lines should apply to other lesson sections or future lessons.
+- No explicit styling system or design tokens requested; UI uses default component styling plus the new avatar component.

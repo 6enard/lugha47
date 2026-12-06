@@ -19,7 +19,20 @@ import {
 
 const SEED_FLAG_KEY = 'lugha47_seeded';
 const SEED_VERSION_KEY = 'lugha47_seed_version';
-const CURRENT_SEED_VERSION = '19';
+const CURRENT_SEED_VERSION = '20';
+
+// Firestore rejects field values of `undefined`; strip them before writing.
+function stripUndefined(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(stripUndefined);
+  if (value && typeof value === 'object') {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(value)) {
+      if (v !== undefined) out[k] = stripUndefined(v);
+    }
+    return out;
+  }
+  return value;
+}
 
 export async function seedFirestoreIfEmpty(): Promise<void> {
   if (sessionStorage.getItem(SEED_FLAG_KEY) && sessionStorage.getItem(SEED_VERSION_KEY) === CURRENT_SEED_VERSION) {
@@ -72,7 +85,7 @@ export async function seedFirestoreIfEmpty(): Promise<void> {
         const batch = writeBatch(db);
         const chunk = allItems.slice(i, i + 450);
         for (const item of chunk) {
-          batch.set(item.ref, item.data, { merge: true });
+          batch.set(item.ref, stripUndefined(item.data), { merge: true });
         }
         await batch.commit();
       }

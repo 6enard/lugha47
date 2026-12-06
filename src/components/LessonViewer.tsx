@@ -9,7 +9,7 @@ import {
   faVolumeHigh,
   faPuzzlePiece,
 } from '@fortawesome/free-solid-svg-icons';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { getLessons, getLessonContent, getQuizQuestions, saveQuizResult, saveUserProgress, getUserBestScores, Lesson, LessonContent, QuizQuestion } from '../services/dataService';
 import { Quiz } from './Quiz';
 import { SentenceBuilder } from './SentenceBuilder';
@@ -19,6 +19,7 @@ import { ScreenHeader, LoadingScreen } from './ui';
 import { getExercisesForLesson, SentenceExercise } from '../data/sentences';
 import { useAuth } from '../contexts/AuthContext';
 import { PronunciationStudio } from './PronunciationStudio';
+import { SpeakerAvatar } from './SpeakerAvatar';
 import { MatchGame } from './MatchGame';
 import {
   kalenjinConversationAudio,
@@ -51,6 +52,7 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
   const [cardIndex, setCardIndex] = useState(0);
   const [sectionStep, setSectionStep] = useState(0);
   const [quizQuestions, setQuizQuestions] = useState<QuizQuestion[]>([]);
+  const [autoPlay, setAutoPlay] = useState(true);
   const [sentenceExercises, setSentenceExercises] = useState<SentenceExercise[]>([]);
   const [bestScores, setBestScores] = useState<Record<string, number>>({});
 
@@ -62,6 +64,32 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
     return turns.map((_, i) => kalenjinLessonConversationAudio(lessonNumber, i + 1));
   })();
   const mergedFullConv = useMergedAudio(fullConvUrls);
+
+  // Auto-play each conversation line's recording as it is revealed.
+  const autoPlayRef = useRef<HTMLAudioElement | null>(null);
+  const currentTurnAudio = (() => {
+    if (viewMode !== 'detail' || !selectedLesson) return null;
+    const turns = selectedLesson.content.filter((c) => c.section === 'conversation');
+    if (sectionStep >= turns.length) return null;
+    const lessonNumber = (() => {
+      const m = selectedLesson.id.match(/\d+/);
+      return m ? parseInt(m[0], 10) : 0;
+    })();
+    return languageId === 'kalenjin' && selectedLesson.id !== 'lesson-1'
+      ? kalenjinLessonConversationAudio(lessonNumber, sectionStep + 1)
+      : kalenjinConversationAudio(sectionStep + 1);
+  })();
+  useEffect(() => {
+    autoPlayRef.current?.pause();
+    autoPlayRef.current = null;
+    if (!autoPlay || !currentTurnAudio) return;
+    const audio = new Audio(currentTurnAudio);
+    autoPlayRef.current = audio;
+    audio.play().catch(() => undefined);
+    return () => {
+      audio.pause();
+    };
+  }, [currentTurnAudio, autoPlay]);
 
   useEffect(() => {
     const loadLessons = async () => {
@@ -348,18 +376,33 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
                 <FontAwesomeIcon icon={faMessage} className="text-forest-600" />
                 Conversation
               </h3>
-              <p className="text-sm text-ink-500 mb-4">
-                {lessonNumber === 1
-                  ? 'A greeting between Kiprono and Chelimo. Tap next to reveal each line.'
-                  : `A conversation between ${conversationTurns[0]?.speaker ?? ''} and ${conversationTurns[1]?.speaker ?? ''}. Tap next to reveal each line.`}
-              </p>
+              <div className="flex items-center justify-between mb-4">
+                <p className="text-sm text-ink-500">
+                  {lessonNumber === 1
+                    ? 'A greeting between Kiprono and Chelimo. Tap next to reveal each line.'
+                    : `A conversation between ${conversationTurns[0]?.speaker ?? ''} and ${conversationTurns[1]?.speaker ?? ''}. Tap next to reveal each line.`}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setAutoPlay((v) => !v)}
+                  title={autoPlay ? 'Turn off automatic playback' : 'Play each line automatically'}
+                  className={`flex-shrink-0 ml-3 text-xs font-bold px-2.5 py-1.5 rounded-full border transition-colors ${
+                    autoPlay
+                      ? 'text-forest-700 bg-forest-50 border-forest-200'
+                      : 'text-ink-400 bg-gray-50 border-gray-200'
+                  }`}
+                >
+                  <FontAwesomeIcon icon={autoPlay ? faVolumeHigh : faMicrophone} className="mr-1" />
+                  {autoPlay ? 'Sound on' : 'Sound off'}
+                </button>
+              </div>
 
               <div className="card p-5 md:p-6 min-h-[260px] flex items-center">
                 <div className="w-full">
                   <div className={`flex gap-3 ${isLeftTurn ? 'justify-start' : 'justify-end'}`}>
                     {isLeftTurn && (
-                      <div className="flex-shrink-0 w-10 h-10 bg-forest-500 rounded-xl flex items-center justify-center">
-                        <span className="text-white font-bold text-sm">K</span>
+                      <div className="flex-shrink-0">
+                        <SpeakerAvatar name={currentTurn.speaker ?? 'Speaker'} size={40} />
                       </div>
                     )}
                     <div
@@ -391,8 +434,8 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
                       </p>
                     </div>
                     {!isLeftTurn && (
-                      <div className="flex-shrink-0 w-10 h-10 bg-lake-500 rounded-xl flex items-center justify-center">
-                        <span className="text-white font-bold text-sm">C</span>
+                      <div className="flex-shrink-0">
+                        <SpeakerAvatar name={currentTurn.speaker ?? 'Speaker'} size={40} />
                       </div>
                     )}
                   </div>
@@ -424,8 +467,8 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
                   return (
                     <div key={turn.id} className={`flex gap-3 ${turnIsLeft ? 'justify-start' : 'justify-end'}`}>
                       {turnIsLeft && (
-                        <div className="flex-shrink-0 w-8 h-8 bg-forest-500 rounded-lg flex items-center justify-center">
-                          <span className="text-white font-bold text-xs">K</span>
+                        <div className="flex-shrink-0">
+                          <SpeakerAvatar name={turn.speaker ?? 'Speaker'} size={32} />
                         </div>
                       )}
                       <div
@@ -444,8 +487,8 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
                         </p>
                       </div>
                       {!turnIsLeft && (
-                        <div className="flex-shrink-0 w-8 h-8 bg-lake-500 rounded-lg flex items-center justify-center">
-                          <span className="text-white font-bold text-xs">C</span>
+                        <div className="flex-shrink-0">
+                          <SpeakerAvatar name={turn.speaker ?? 'Speaker'} size={32} />
                         </div>
                       )}
                     </div>
