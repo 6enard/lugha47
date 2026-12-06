@@ -53,6 +53,7 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
   const [sectionStep, setSectionStep] = useState(0);
   const [quizQuestions, setQuizQuestions] = useState<QuizQuestion[]>([]);
   const [autoPlay, setAutoPlay] = useState(true);
+  const [practice, setPractice] = useState({ attempted: 0, correct: 0 });
   const [sentenceExercises, setSentenceExercises] = useState<SentenceExercise[]>([]);
   const [bestScores, setBestScores] = useState<Record<string, number>>({});
 
@@ -135,8 +136,13 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
       setCardIndex(0);
       setSectionStep(0);
       setViewMode('detail');
+      setPractice({ attempted: 0, correct: 0 });
       prefetchLessonAudio(lesson);
     }
+  };
+
+  const recordPracticeResult = (correct: boolean) => {
+    setPractice((p) => ({ attempted: p.attempted + 1, correct: p.correct + (correct ? 1 : 0) }));
   };
 
   // Warm the browser cache with every audio file the lesson can play, so
@@ -251,6 +257,7 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
           onComplete={handleQuizComplete}
           onRetry={() => setViewMode('quiz')}
           onBackToLessons={() => setViewMode('list')}
+          practice={practice}
         />
       </div>
     );
@@ -444,7 +451,10 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
 
               {/* Listen / record / compare for this line */}
               <div className="mt-4">
-                <PronunciationStudio audioSrc={languageId === 'kalenjin' ? convAudio(sectionStep + 1) : undefined} />
+                <PronunciationStudio
+                  audioSrc={languageId === 'kalenjin' ? convAudio(sectionStep + 1) : undefined}
+                  onPracticeResult={recordPracticeResult}
+                />
               </div>
             </div>
           )}
@@ -497,7 +507,7 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
               </div>
 
               <div className="mt-4">
-                <PronunciationStudio audioSrc={fullConversationSrc} />
+                <PronunciationStudio audioSrc={fullConversationSrc} onPracticeResult={recordPracticeResult} />
               </div>
             </div>
           )}
@@ -535,11 +545,13 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
                               <PronunciationStudio
                                 variant="compact"
                                 variants={kalenjinWordVariants(getLanguageWord(row), wordAudioOpts)}
+                                onPracticeResult={recordPracticeResult}
                               />
                             ) : languageId === 'kikuyu' ? (
                               <PronunciationStudio
                                 variant="compact"
                                 variants={[{ label: 'Listen', src: kikuyuNumberAudio(getLanguageWord(row)) }]}
+                                onPracticeResult={recordPracticeResult}
                               />
                             ) : (
                               <span className="text-xs text-ink-300">—</span>

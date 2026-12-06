@@ -1,5 +1,7 @@
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
+  faCheckCircle,
+  faCircleXmark,
   faMicrophone,
   faPlay,
   faStop,
@@ -15,9 +17,11 @@ interface PronunciationStudioProps {
   /** Multiple synonym pronunciations for the same phrase; one Listen button per available file. */
   variants?: WordVariant[];
   variant?: 'full' | 'compact';
+  /** Called when the learner self-scores after comparing their recording. */
+  onPracticeResult?: (correct: boolean) => void;
 }
 
-export function PronunciationStudio({ audioSrc, variants, variant = 'full' }: PronunciationStudioProps) {
+export function PronunciationStudio({ audioSrc, variants, variant = 'full', onPracticeResult }: PronunciationStudioProps) {
   const compact = variant === 'compact';
   const multi = !!variants && variants.length > 1;
   const hasVariants = !!variants && variants.length > 0;
@@ -29,6 +33,8 @@ export function PronunciationStudio({ audioSrc, variants, variant = 'full' }: Pr
   const [recordError, setRecordError] = useState<string | null>(null);
   const [recordedUrl, setRecordedUrl] = useState<string | null>(null);
   const [playing, setPlaying] = useState<'native' | 'mine' | null>(null);
+  const [selfCheckOpen, setSelfCheckOpen] = useState(false);
+  const [selfFeedback, setSelfFeedback] = useState<'yes' | 'no' | null>(null);
 
   const nativeRef = useRef<HTMLAudioElement | null>(null);
   const mineRef = useRef<HTMLAudioElement | null>(null);
@@ -65,6 +71,8 @@ export function PronunciationStudio({ audioSrc, variants, variant = 'full' }: Pr
     setRecordedUrl(null);
     setRecordError(null);
     setPlaying(null);
+    setSelfCheckOpen(false);
+    setSelfFeedback(null);
     nativeRef.current?.pause();
     mineRef.current?.pause();
   }, [sourcesKey]);
@@ -125,7 +133,17 @@ export function PronunciationStudio({ audioSrc, variants, variant = 'full' }: Pr
   const handleCompare = () => {
     const src = sources[activeVariant]?.src;
     if (!src || !recordedUrl) return;
-    playAudio(src, 'native', () => playAudio(recordedUrl, 'mine'));
+    playAudio(src, 'native', () =>
+      playAudio(recordedUrl, 'mine', () => {
+        if (onPracticeResult) setSelfCheckOpen(true);
+      })
+    );
+  };
+
+  const answerSelfCheck = (correct: boolean) => {
+    setSelfCheckOpen(false);
+    setSelfFeedback(correct ? 'yes' : 'no');
+    onPracticeResult?.(correct);
   };
 
   const startRecording = async () => {
@@ -152,6 +170,7 @@ export function PronunciationStudio({ audioSrc, variants, variant = 'full' }: Pr
       recorderRef.current = recorder;
       recorder.start();
       setIsRecording(true);
+      setSelfFeedback(null);
     } catch {
       setRecordError('Microphone access was blocked. Allow it in your browser to record yourself.');
     }
@@ -237,10 +256,42 @@ export function PronunciationStudio({ audioSrc, variants, variant = 'full' }: Pr
       </button>
     ) : null;
 
+  const selfCheck = selfCheckOpen ? (
+    <span className="flex items-center gap-2 text-xs">
+      <span className="font-semibold text-ink-700">Did you match the original?</span>
+      <button
+        type="button"
+        onClick={() => answerSelfCheck(true)}
+        className="flex items-center gap-1 font-bold text-forest-700 bg-forest-50 border border-forest-200 rounded-full px-2.5 py-1 hover:bg-forest-100"
+      >
+        <FontAwesomeIcon icon={faCheckCircle} />
+        Yes
+      </button>
+      <button
+        type="button"
+        onClick={() => answerSelfCheck(false)}
+        className="flex items-center gap-1 font-bold text-kanga-700 bg-kanga-50 border border-kanga-200 rounded-full px-2.5 py-1 hover:bg-kanga-100"
+      >
+        <FontAwesomeIcon icon={faCircleXmark} />
+        Not yet
+      </button>
+    </span>
+  ) : selfFeedback === 'yes' ? (
+    <span className="flex items-center gap-1 text-xs font-semibold text-forest-700">
+      <FontAwesomeIcon icon={faCheckCircle} /> Nice — sounds like the original!
+    </span>
+  ) : selfFeedback === 'no' ? (
+    <span className="flex items-center gap-1 text-xs font-semibold text-kanga-700">
+      <FontAwesomeIcon icon={faCircleXmark} /> Keep practicing — try another take.
+    </span>
+  ) : null;
+
   const status = isRecording ? (
     <span className="text-xs font-semibold text-kanga-600">Recording… tap again to stop</span>
   ) : recordError ? (
     <span className="text-xs text-kanga-600">{recordError}</span>
+  ) : selfCheck ? (
+    <>{selfCheck}</>
   ) : !anyAvailable && !probing && nativeError ? (
     <span className="text-xs text-ink-400">Audio not added yet</span>
   ) : recordedUrl ? (

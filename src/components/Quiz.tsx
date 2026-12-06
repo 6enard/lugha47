@@ -36,9 +36,11 @@ interface QuizProps {
   onComplete: (score: number, total: number) => void;
   onRetry: () => void;
   onBackToLessons: () => void;
+  /** Speaking-practice tally collected while stepping through the lesson. */
+  practice?: { attempted: number; correct: number };
 }
 
-export function Quiz({ questions, languageId, onComplete, onRetry, onBackToLessons }: QuizProps) {
+export function Quiz({ questions, languageId, onComplete, onRetry, onBackToLessons, practice }: QuizProps) {
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
   const [isAnswered, setIsAnswered] = useState(false);
@@ -127,6 +129,25 @@ export function Quiz({ questions, languageId, onComplete, onRetry, onBackToLesso
           </div>
 
           <p className="text-ink-500 mb-8">{getScoreMessage()}</p>
+
+          {practice && practice.attempted > 0 && (
+            <div className="mb-8 grid grid-cols-2 gap-3 text-left">
+              <div className="rounded-xl border border-forest-200 bg-forest-50 p-4">
+                <p className="text-xs font-bold uppercase tracking-widest text-forest-600 mb-1">Speaking practice</p>
+                <p className="text-2xl font-bold text-ink-900">
+                  {practice.correct}/{practice.attempted}
+                </p>
+                <p className="text-xs text-ink-500">lines you matched while practicing</p>
+              </div>
+              <div className="rounded-xl border border-lake-200 bg-lake-50 p-4">
+                <p className="text-xs font-bold uppercase tracking-widest text-lake-600 mb-1">Quiz</p>
+                <p className="text-2xl font-bold text-ink-900">
+                  {score}/{questions.length}
+                </p>
+                <p className="text-xs text-ink-500">answers correct on this quiz</p>
+              </div>
+            </div>
+          )}
 
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <button
