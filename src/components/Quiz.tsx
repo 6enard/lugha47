@@ -8,6 +8,7 @@ import {
   faRotateLeft,
   faStop,
   faVolumeHigh,
+  faStar,
 } from '@fortawesome/free-solid-svg-icons';
 import { ProgressBar } from './ui';
 
@@ -112,11 +113,37 @@ export function Quiz({ questions, languageId, onComplete, onRetry, onBackToLesso
 
   if (isComplete) {
     const percentage = getScorePercentage();
+    // Stars come from speaking practice and quiz answers combined; with no
+    // practice recorded, the quiz score alone decides.
+    const starCount = (() => {
+      if (practice && practice.attempted > 0) {
+        const total = practice.attempted + questions.length;
+        const combined = ((practice.correct + score) / total) * 100;
+        if (combined >= 90) return 3;
+        if (combined >= 70) return 2;
+        return 1;
+      }
+      if (percentage >= 90) return 3;
+      if (percentage >= 70) return 2;
+      return 1;
+    })();
+
     return (
       <div className="screen-enter max-w-xl mx-auto">
         <div className="card p-8 md:p-12 text-center">
           <div className="w-20 h-20 bg-sun-400 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-sm">
             <FontAwesomeIcon icon={faTrophy} className="text-3xl text-ink-900" />
+          </div>
+
+          <div className="flex items-center justify-center gap-2 mb-4">
+            {[1, 2, 3].map((star) => (
+              <FontAwesomeIcon
+                key={star}
+                icon={faStar}
+                className={`text-4xl ${star <= starCount ? 'text-sun-400' : 'text-gray-200'}`}
+                style={{ animation: `popIn 0.4s ease-out ${star * 0.2}s both` }}
+              />
+            ))}
           </div>
 
           <h2 className="text-3xl md:text-4xl font-bold text-ink-900 mb-4">Quiz Complete!</h2>

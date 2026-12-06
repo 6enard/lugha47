@@ -112,6 +112,20 @@
 }
 
 /* Match game: wrong-pair shake */
+@keyframes popIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  70% {
+    transform: scale(1.15);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
 @keyframes shake {
   0%, 100% {
     transform: translateX(0);
