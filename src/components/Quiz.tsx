@@ -11,6 +11,8 @@ import {
   faStar,
 } from '@fortawesome/free-solid-svg-icons';
 import { ProgressBar } from './ui';
+import { Confetti } from './Confetti';
+import { playSuccessChime, playFanfare } from '../lib/effects';
 
 export interface QuizQuestion {
   id: string;
@@ -48,6 +50,7 @@ export function Quiz({ questions, languageId, onComplete, onRetry, onBackToLesso
   const [score, setScore] = useState(0);
   const [isComplete, setIsComplete] = useState(false);
   const [audioPlaying, setAudioPlaying] = useState(false);
+  const [celebrated, setCelebrated] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const currentQuestion = questions[currentQuestionIndex];
@@ -87,6 +90,7 @@ export function Quiz({ questions, languageId, onComplete, onRetry, onBackToLesso
     setIsAnswered(true);
     if (answer === languageId) {
       setScore(score + 1);
+      playSuccessChime();
     }
   };
 
@@ -98,6 +102,15 @@ export function Quiz({ questions, languageId, onComplete, onRetry, onBackToLesso
     } else {
       setIsComplete(true);
       onComplete(score, questions.length);
+      if (!celebrated) {
+        const pct = practice && practice.attempted > 0
+          ? ((practice.correct + score) / (practice.attempted + questions.length)) * 100
+          : (score / questions.length) * 100;
+        if (pct >= 90) {
+          setCelebrated(true);
+          playFanfare();
+        }
+      }
     }
   };
 
@@ -127,9 +140,11 @@ export function Quiz({ questions, languageId, onComplete, onRetry, onBackToLesso
       if (percentage >= 70) return 2;
       return 1;
     })();
+    const isPerfect = starCount === 3;
 
     return (
       <div className="screen-enter max-w-xl mx-auto">
+        <Confetti active={isPerfect} />
         <div className="card p-8 md:p-12 text-center">
           <div className="w-20 h-20 bg-sun-400 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-sm">
             <FontAwesomeIcon icon={faTrophy} className="text-3xl text-ink-900" />

@@ -9,6 +9,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import { useEffect, useRef, useState } from 'react';
 import { probeAudio } from '../lib/audio';
+import { playSuccessChime } from '../lib/effects';
 import type { WordVariant } from '../lib/audio';
 
 interface PronunciationStudioProps {
@@ -143,6 +144,7 @@ export function PronunciationStudio({ audioSrc, variants, variant = 'full', onPr
   const answerSelfCheck = (correct: boolean) => {
     setSelfCheckOpen(false);
     setSelfFeedback(correct ? 'yes' : 'no');
+    if (correct) playSuccessChime();
     onPracticeResult?.(correct);
   };
 

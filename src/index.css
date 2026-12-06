@@ -112,6 +112,17 @@
 }
 
 /* Match game: wrong-pair shake */
+@keyframes confettiFall {
+  0% {
+    opacity: 1;
+    transform: translate(0, -5vh) rotate(var(--spin));
+  }
+  100% {
+    opacity: 0.9;
+    transform: translate(var(--drift), 105vh) rotate(calc(var(--spin) * 4));
+  }
+}
+
 @keyframes popIn {
   0% {
     opacity: 0;
