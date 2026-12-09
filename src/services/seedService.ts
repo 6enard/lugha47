@@ -19,7 +19,7 @@ import {
 
 const SEED_FLAG_KEY = 'lugha47_seeded';
 const SEED_VERSION_KEY = 'lugha47_seed_version';
-const CURRENT_SEED_VERSION = '21';
+const CURRENT_SEED_VERSION = '22';
 
 // Firestore rejects field values of `undefined`; strip them before writing.
 function stripUndefined(value: unknown): unknown {
