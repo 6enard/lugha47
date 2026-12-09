@@ -8,7 +8,7 @@ import {
   faVolumeHigh,
 } from '@fortawesome/free-solid-svg-icons';
 import { useEffect, useRef, useState } from 'react';
-import { probeAudio } from '../lib/audio';
+import { pauseOtherAudioPlayers, probeAudio, trackAudioPlayer, untrackAudioPlayer } from '../lib/audio';
 import { playSuccessChime } from '../lib/effects';
 import type { WordVariant } from '../lib/audio';
 
@@ -101,21 +101,32 @@ export function PronunciationStudio({ audioSrc, variants, variant = 'full', onPr
 
   const playAudio = (src: string, which: 'native' | 'mine', onEnded?: () => void) => {
     const ref = which === 'native' ? nativeRef : mineRef;
+    pauseOtherAudioPlayers();
     ref.current?.pause();
     const audio = new Audio(src);
     ref.current = audio;
-    audio.onended = () => {
+    const stop = () => {
+      audio.pause();
+      audio.currentTime = 0;
       setPlaying(null);
+    };
+    trackAudioPlayer(stop);
+    const finish = () => {
+      untrackAudioPlayer(stop);
+      setPlaying(null);
+    };
+    audio.onended = () => {
+      finish();
       onEnded?.();
     };
     audio.onerror = () => {
+      finish();
       if (which === 'native') setNativeError(true);
-      setPlaying(null);
     };
     setPlaying(which);
     audio.play().catch(() => {
+      finish();
       if (which === 'native') setNativeError(true);
-      setPlaying(null);
     });
   };
 

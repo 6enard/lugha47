@@ -30,6 +30,9 @@ import {
   kikuyuAlphabetAudio,
   kikuyuVowelRowAudio,
   kikuyuSyllableSetAudio,
+  pauseOtherAudioPlayers,
+  trackAudioPlayer,
+  untrackAudioPlayer,
   prefetchAudio,
 } from '../lib/audio';
 import { useMergedAudio } from '../lib/mergedAudio';
@@ -86,9 +89,18 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
     autoPlayRef.current = null;
     if (!autoPlay || !currentTurnAudio) return;
     const audio = new Audio(currentTurnAudio);
+    const stop = () => {
+      audio.pause();
+      audio.currentTime = 0;
+    };
+    trackAudioPlayer(stop);
+    audio.addEventListener('ended', () => untrackAudioPlayer(stop));
+    audio.addEventListener('error', () => untrackAudioPlayer(stop));
     autoPlayRef.current = audio;
+    pauseOtherAudioPlayers();
     audio.play().catch(() => undefined);
     return () => {
+      untrackAudioPlayer(stop);
       audio.pause();
     };
   }, [currentTurnAudio, autoPlay]);

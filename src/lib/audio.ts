@@ -47,6 +47,31 @@ export function kikuyuAlphabetAudio(): string {
   return `${AUDIO_BASE}/kikuyu/alphabet/kikuyu_alphabet.m4a`;
 }
 
+// App-wide exclusive playback: every player registers a stop function before
+// it starts, and starting a new clip pauses all others so two recordings can
+// never overlap.
+const activeStops = new Set<() => void>();
+
+export function trackAudioPlayer(stop: () => void): void {
+  activeStops.add(stop);
+}
+
+export function untrackAudioPlayer(stop: () => void): void {
+  activeStops.delete(stop);
+}
+
+export function pauseOtherAudioPlayers(self?: () => void): void {
+  for (const stop of Array.from(activeStops)) {
+    if (stop === self) continue;
+    activeStops.delete(stop);
+    try {
+      stop();
+    } catch {
+      // A stale stop function must never block the new clip from playing.
+    }
+  }
+}
+
 // Starts downloading audio files into the browser cache so they play
 // instantly later. Uses fetch so parallel requests share connections; failures
 // are ignored because playback itself is the fallback.

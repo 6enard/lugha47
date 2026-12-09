@@ -13,6 +13,7 @@ import {
 import { ProgressBar } from './ui';
 import { Confetti } from './Confetti';
 import { playSuccessChime, playFanfare } from '../lib/effects';
+import { pauseOtherAudioPlayers, trackAudioPlayer, untrackAudioPlayer } from '../lib/audio';
 
 export interface QuizQuestion {
   id: string;
@@ -65,13 +66,24 @@ export function Quiz({ questions, languageId, onComplete, onRetry, onBackToLesso
 
   const playQuestionAudio = () => {
     if (!currentQuestionAudio) return;
+    pauseOtherAudioPlayers();
     audioRef.current?.pause();
     const audio = new Audio(currentQuestionAudio);
     audioRef.current = audio;
-    audio.onended = () => setAudioPlaying(false);
-    audio.onerror = () => setAudioPlaying(false);
+    const stop = () => {
+      audio.pause();
+      audio.currentTime = 0;
+      setAudioPlaying(false);
+    };
+    trackAudioPlayer(stop);
+    const finish = () => {
+      untrackAudioPlayer(stop);
+      setAudioPlaying(false);
+    };
+    audio.onended = finish;
+    audio.onerror = finish;
     setAudioPlaying(true);
-    audio.play().catch(() => setAudioPlaying(false));
+    audio.play().catch(finish);
   };
 
   const isLastQuestion = currentQuestionIndex === questions.length - 1;

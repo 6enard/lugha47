@@ -2,49 +2,49 @@
 
 ## Product intent & audience
 
-- Language learning app teaching African languages — Kalenjin (Kenyan) and now Kikuyu — through lessons with conversations, translation tables, flashcards, and quizzes.
+- Language learning app teaching African languages — Kalenjin (Kenyan) and Kikuyu — through lessons with conversations, translation tables, flashcards, and quizzes.
 - Audience: English speakers learning everyday phrases, greetings, and numbers.
 - Lessons combine bilingual content: English meaning alongside target-language translation.
-- Audio pronunciation feature: users listen to real recordings, record themselves, and compare side-by-side. Originally scoped to Kalenjin Lesson 1, now extended to Kikuyu Numbers lesson.
+- Audio pronunciation feature: users listen to real recordings, record themselves, and compare side-by-side. Covers Kalenjin Lesson 1 and Kikuyu Numbers lesson.
 - Scoring tracks correct responses across practice and quiz questions; results screen shows combined summary.
 - Results screen: 1–3 star rating (gold stars pop in staggered): 3 stars at ≥90% combined, 2 at ≥70%, 1 otherwise. Combined % counts speaking lines practiced + quiz questions.
 
 ## Brand personality & voice
 
-- Conversational, practical, friendly — content uses real dialogues between named speakers to teach everyday phrases.
+- Conversational, practical, friendly — real dialogues between named speakers teach everyday phrases.
 - Phrases presented in informal/phonetic romanization, not strict orthography.
 - Score feedback uses friendly encouragement ("Nice — sounds like the original!" / "Keep practicing — try another take").
 
 ## Visual design & UX direction
 
 - LessonViewer renders section types: conversation (chat bubbles per speaker), translation tables (numbered rows), flashcards.
-- Matching exercise: pair phrase cards with meaning cards across two columns; matched pairs get curved colored connector lines (distinct color per pair); lines curve down on narrow stacked layouts.
+- Matching exercise: pair phrase/meaning cards across two columns; matched pairs get curved colored connector lines (distinct color per pair); lines curve down on narrow stacked layouts.
 - Full-conversation/read-through slide with Listen/Record/Compare panel; per-line audio controls on conversation lines, per-row on table rows.
-- Synonym table cells render each variant as its own listen button (e.g. zero row "Noti" / "Kibugu" as separate buttons).
+- Synonym table cells render each variant as its own listen button.
 - Missing audio files show "Audio not added yet" instead of an error.
 - Quizzes accessible via a button at the bottom of a lesson page.
 - Deterministic cartoon avatars derived from speaker names, consistent across views.
-- Results screen: staggered pop-in stars at top, then side-by-side summary cards (speaking, quiz); speaking card only appears if at least one line was practiced.
-- Kikuyu Numbers lesson uses grouped pages (0–10, 11–19, 20s, hundreds and beyond) with a 15-question quiz; sits between Kikuyu alphabet and Basic Greetings lessons.
+- Results screen: staggered pop-in stars, then side-by-side summary cards (speaking card only if at least one line practiced).
+- Kikuyu Numbers lesson uses grouped pages (0–10, 11–19, 20s, hundreds and beyond) with a 15-question quiz.
 
 ## Decisions, constraints & rationale
 
 - Vite + React framework.
-- Lesson data lives in a seed service with a version number; version bumped when lesson content changes (e.g. Kikuyu numbers wording updates).
+- Lesson data lives in a seed service with a version number; version bumped when lesson content changes.
 - Data model supports `conversation` sections, `table` sections, flashcards, quizzes; quizzes generated from lesson tables/conversation.
-- Audio files stored as `.m4a` under `public/audio/`. Kalenjin: `kalenjin conversation N.m4a`; word audio uses lowercase phrase filename. Kikuyu numbers audio lives in a `numbers` folder (not `lesson-numbers`) — path updated in code to match user's files.
-- Compound numbers use underscores in filenames; fixed mapping `ngiri_igana_rimwe` (user's file) vs generated name. A `zero_to_ten.m4a` read-through wired as full listen-and-practice panel atop the 0–10 page.
+- Audio files stored as `.m4a` under `public/audio/`. Kalenjin: `kalenjin conversation N.m4a`; word audio uses lowercase phrase filename. Kikuyu numbers audio in a `numbers` folder; compound numbers use underscores in filenames. A `zero_to_ten.m4a` read-through wired atop the 0–10 page.
+- **Exclusive audio playback (app-wide):** starting any clip — lesson table row, conversation line, practice panel, quiz question, or auto-play — instantly stops any currently playing clip, so recordings never overlap. Implemented via a shared helper wired into all playback sites; normal playback resumes on natural completion.
 - Microphone recording requires HTTPS or localhost.
 - User manually adds audio files; code gracefully handles missing files. Some compound numbers (e.g. 21–29) still lack recordings.
 - "Dynamic sounds": conversation lines auto-play as revealed, with Sound on/off toggle; autoplay only after user interaction.
 - Speaking score is self-checked ("Did you match the original?" Yes / Not yet) — deliberately avoids speech recognition.
 - Practice scoring wired via lesson screen into Quiz component; tally resets when opening a different lesson.
-- Fixed a database sync bug: empty audio fields on quiz questions no longer break auto-seeding.
+- Fixed seed-sync bug: empty audio fields on quiz questions no longer break auto-seeding.
 
 ## Open questions & assumptions
 
 - Whether audio/scoring/star ratings will extend to all Kikuyu lessons and remaining Kalenjin lessons.
-- Whether practice summaries should be persisted across sessions (suggested, not yet requested).
+- Whether practice summaries should be persisted across sessions.
 - Whether future lessons follow the same sections pattern or revert to flashcards.
 - Whether the matching exercise appears beyond its current lesson(s).
 - Whether the app will support more languages beyond Kalenjin and Kikuyu (structure is language-agnostic).
