@@ -26,6 +26,7 @@ import {
   kalenjinLessonConversationAudio,
   kalenjinWordVariants,
   kikuyuNumberAudio,
+  kikuyuNumbersReadThroughAudio,
   kikuyuAlphabetAudio,
   kikuyuVowelRowAudio,
   kikuyuSyllableSetAudio,
@@ -522,6 +523,14 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
               <p className="text-sm text-ink-500 mb-4">
                 {getLanguageName(languageId)} phrases and their English meanings.
               </p>
+              {languageId === 'kikuyu' && currentTableGroup.key === '0-10' && (
+                <div className="mb-4">
+                  <PronunciationStudio
+                    audioSrc={kikuyuNumbersReadThroughAudio()}
+                    onPracticeResult={recordPracticeResult}
+                  />
+                </div>
+              )}
               <div className="card overflow-hidden">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left">
@@ -550,7 +559,11 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
                             ) : languageId === 'kikuyu' ? (
                               <PronunciationStudio
                                 variant="compact"
-                                variants={[{ label: 'Listen', src: kikuyuNumberAudio(getLanguageWord(row)) }]}
+                                variants={getLanguageWord(row)
+                                  .split('/')
+                                  .map((v) => v.trim())
+                                  .filter(Boolean)
+                                  .map((v) => ({ label: v, src: kikuyuNumberAudio(v) }))}
                                 onPracticeResult={recordPracticeResult}
                               />
                             ) : (

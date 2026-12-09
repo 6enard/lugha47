@@ -93,7 +93,7 @@ const roundNumbers: [string, string][] = [
   ['Magana Kenda', 'Nine hundred'],
   ['Ngiri I^mwe', 'One thousand'],
   ['Ngiri Igi^ri^', 'Two thousand'],
-  ['Ngiri Igana ri I^mwe', 'One hundred thousand'],
+  ['Ngiri Igana rimwe', 'One hundred thousand'],
   ['Ngiri Magana Meeri', 'Two hundred thousand'],
   ['Mirioni I^mwe', 'One million'],
 ];

@@ -1,9 +1,9 @@
 const AUDIO_BASE = '/audio';
 
-// Kikuyu number word audio: files live in /audio/kikuyu/lesson-numbers/, named
-// after the phrase with underscores and plain letters (accents are stripped,
-// e.g. "Igĩrĩ" → "igiri.m4a"). Files are added gradually; missing ones surface
-// as "Audio not added yet".
+// Kikuyu number word audio: files live in /audio/kikuyu/numbers/, named after
+// the phrase with underscores and plain letters (accents are stripped, e.g.
+// "Igĩrĩ" → "igiri.m4a"). Files are added gradually; missing ones surface as
+// "Audio not added yet".
 export function kikuyuNumberAudio(phrase: string): string {
   const file = phrase
     .normalize('NFD')
@@ -12,7 +12,12 @@ export function kikuyuNumberAudio(phrase: string): string {
     .replace(/[^\p{L}\p{N}\s]/gu, '')
     .trim()
     .replace(/\s+/g, '_');
-  return `${AUDIO_BASE}/kikuyu/lesson-numbers/${file}.m4a`;
+  return `${AUDIO_BASE}/kikuyu/numbers/${file}.m4a`;
+}
+
+// Read-through of the numbers 0-10, played from the 0-10 table page.
+export function kikuyuNumbersReadThroughAudio(): string {
+  return `${AUDIO_BASE}/kikuyu/numbers/zero_to_ten.m4a`;
 }
 
 // Per-line conversation audio, namespaced by language and lesson:

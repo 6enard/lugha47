@@ -2,49 +2,50 @@
 
 ## Product intent & audience
 
-- Language learning app teaching Kalenjin (Kenyan language) through lessons with conversations, translation tables, flashcards, and quizzes.
-- Audience: English speakers learning Kalenjin phrases and greetings.
-- Lessons combine bilingual content: English meaning alongside Kalenjin translation.
-- Audio pronunciation feature added to Kalenjin Lesson 1: users listen to real pronunciation, record themselves, and compare side-by-side.
-- Scoring system tracks correct responses across practice (conversation/table lines) and quiz questions, with a combined summary shown on the results screen at the end of each lesson.
-- Results screen shows a 1–3 star rating (gold stars pop in one by one): 3 stars at ≥90% combined, 2 at ≥70%, 1 otherwise. Combined % counts speaking lines practiced + quiz questions, so quiz-only learners are rated on quiz alone.
+- Language learning app teaching African languages — Kalenjin (Kenyan) and now Kikuyu — through lessons with conversations, translation tables, flashcards, and quizzes.
+- Audience: English speakers learning everyday phrases, greetings, and numbers.
+- Lessons combine bilingual content: English meaning alongside target-language translation.
+- Audio pronunciation feature: users listen to real recordings, record themselves, and compare side-by-side. Originally scoped to Kalenjin Lesson 1, now extended to Kikuyu Numbers lesson.
+- Scoring tracks correct responses across practice and quiz questions; results screen shows combined summary.
+- Results screen: 1–3 star rating (gold stars pop in staggered): 3 stars at ≥90% combined, 2 at ≥70%, 1 otherwise. Combined % counts speaking lines practiced + quiz questions.
 
 ## Brand personality & voice
 
-- Conversational, practical, and friendly — content uses real dialogues between named speakers (Kiprono, Chelimo) to teach everyday phrases.
-- Kalenjin phrases presented in informal/phonetic romanization (e.g. "Imi komye?", "Mwa?"), not strict orthography.
+- Conversational, practical, friendly — content uses real dialogues between named speakers to teach everyday phrases.
+- Phrases presented in informal/phonetic romanization, not strict orthography.
 - Score feedback uses friendly encouragement ("Nice — sounds like the original!" / "Keep practicing — try another take").
 
 ## Visual design & UX direction
 
-- LessonViewer renders different section types: conversation (chat bubbles per speaker), translation tables (numbered rows), and flashcards.
-- Matching exercise: pair Kalenjin phrase cards with English meaning cards across two columns; matched pairs get curved colored connector lines (distinct color per pair). Lines update on layout shifts; on narrow stacked layouts they curve down instead of across.
-- Full-conversation slide before the translation table in Lesson 1 with Listen/Record/Compare panel; per-line audio controls on conversation lines, per-row on table rows.
+- LessonViewer renders section types: conversation (chat bubbles per speaker), translation tables (numbered rows), flashcards.
+- Matching exercise: pair phrase cards with meaning cards across two columns; matched pairs get curved colored connector lines (distinct color per pair); lines curve down on narrow stacked layouts.
+- Full-conversation/read-through slide with Listen/Record/Compare panel; per-line audio controls on conversation lines, per-row on table rows.
+- Synonym table cells render each variant as its own listen button (e.g. zero row "Noti" / "Kibugu" as separate buttons).
 - Missing audio files show "Audio not added yet" instead of an error.
 - Quizzes accessible via a button at the bottom of a lesson page.
-- Speakers shown as deterministic cartoon avatars (derived from name), consistent across lines and full-conversation view.
-- Results screen: stars at top (gold earned, gray dimmed, pop-in animation staggered), then two side-by-side summary cards (speaking: matched/attempted; quiz: correct/total). Speaking card only appears if at least one line was practiced.
+- Deterministic cartoon avatars derived from speaker names, consistent across views.
+- Results screen: staggered pop-in stars at top, then side-by-side summary cards (speaking, quiz); speaking card only appears if at least one line was practiced.
+- Kikuyu Numbers lesson uses grouped pages (0–10, 11–19, 20s, hundreds and beyond) with a 15-question quiz; sits between Kikuyu alphabet and Basic Greetings lessons.
 
 ## Decisions, constraints & rationale
 
 - Vite + React framework.
-- Lesson data lives in a seed service with a version number; seed version is bumped when lesson content changes.
-- Data model supports `conversation` sections, `table` sections, flashcards, and quizzes; quizzes are generated from the lesson's translation table and conversation content.
-- Audio files stored in `public/audio/` as `.m4a`. Conversation audio: `kalenjin conversation N.m4a` (1–7, file 7 is full read-through). Translation word audio: lowercase Kalenjin phrase, first variant only (e.g. `iyamune.m4a`).
-- Audio feature scoped to Lesson 1 only (per user request).
-- Microphone recording requires HTTPS or localhost — browsers block mic access otherwise.
-- User manually adds audio files; code gracefully handles missing files.
-- "Dynamic sounds": conversation lines auto-play as revealed, with a Sound on/off toggle; autoplay only works after user interaction (browser policy).
+- Lesson data lives in a seed service with a version number; version bumped when lesson content changes (e.g. Kikuyu numbers wording updates).
+- Data model supports `conversation` sections, `table` sections, flashcards, quizzes; quizzes generated from lesson tables/conversation.
+- Audio files stored as `.m4a` under `public/audio/`. Kalenjin: `kalenjin conversation N.m4a`; word audio uses lowercase phrase filename. Kikuyu numbers audio lives in a `numbers` folder (not `lesson-numbers`) — path updated in code to match user's files.
+- Compound numbers use underscores in filenames; fixed mapping `ngiri_igana_rimwe` (user's file) vs generated name. A `zero_to_ten.m4a` read-through wired as full listen-and-practice panel atop the 0–10 page.
+- Microphone recording requires HTTPS or localhost.
+- User manually adds audio files; code gracefully handles missing files. Some compound numbers (e.g. 21–29) still lack recordings.
+- "Dynamic sounds": conversation lines auto-play as revealed, with Sound on/off toggle; autoplay only after user interaction.
+- Speaking score is self-checked ("Did you match the original?" Yes / Not yet) — deliberately avoids speech recognition.
+- Practice scoring wired via lesson screen into Quiz component; tally resets when opening a different lesson.
 - Fixed a database sync bug: empty audio fields on quiz questions no longer break auto-seeding.
-- Scoring: practice tally resets when opening a different lesson. Speaking score is self-checked ("Did you match the original?" Yes / Not yet) — deliberately avoids speech-recognition services.
-- Practice scoring is wired via the lesson screen and passed into the Quiz component to combine with quiz answers on the results screen.
 
 ## Open questions & assumptions
 
-- Whether audio features, scoring, and star ratings will be extended to lessons beyond Lesson 1.
-- Whether practice summaries should be persisted/stored so progress is visible across sessions (suggested, not yet requested).
-- Whether additional Kalenjin lessons will follow the same sections pattern or revert to flashcards.
-- Whether the matching exercise is specific to Lesson 1 or will appear in other lessons.
-- Whether the app will support other languages beyond Kalenjin (structure is language-agnostic but only Kalenjin is seeded).
-- Whether auto-play of conversation lines should apply to other sections or future lessons.
-- No explicit styling system or design tokens requested; UI uses default component styling plus the avatar component.
+- Whether audio/scoring/star ratings will extend to all Kikuyu lessons and remaining Kalenjin lessons.
+- Whether practice summaries should be persisted across sessions (suggested, not yet requested).
+- Whether future lessons follow the same sections pattern or revert to flashcards.
+- Whether the matching exercise appears beyond its current lesson(s).
+- Whether the app will support more languages beyond Kalenjin and Kikuyu (structure is language-agnostic).
+- User has not added recordings for some compound Kikuyu numbers yet; may add later.
