@@ -46,13 +46,14 @@
 - Practice scoring wired via lesson screen into Quiz component; tally resets when opening a different lesson.
 - Auth gate must not block the app: a timeout opens the app as guest if the auth check doesn't answer in a few seconds; sign-in works normally when reachable.
 - **Supabase is the sole backend** (auth + data); Firebase fully removed. Sign-up/log-in use Supabase email/password auth. Tables: quiz results, lesson completion, and per-user language choice. RLS: each signed-in user reads/writes only their own rows; anonymous privileges revoked.
-- **Now pointed at the user's own Supabase project** (`ivrulbhjczeyeiouwwxe...`) per their explicit request — this resolves the earlier mismatch with the auto-provisioned `nrtdhxqn...` project. User's publishable key is wired in; the pasted secret key was deliberately kept out of the app (browser-exposed; nothing needs it) and user advised to rotate it since it was shared in chat.
-- Schema doesn't exist on the user's project and can't be created from this environment — a ready-to-run setup script `supabase_setup_your_project.sql` was saved in the project folder for the user to run in their Supabase SQL Editor.
-- Users must (re-)sign-up on the new project; no data migration from the old project.
+- **Backend now pointed at the user's own Supabase project `ivrulbhjczeyeiouwwxe` (`https://ivrulbhjczeyeiouwwxe.supabase.co`), user-requested.** Confirmed reachable; all tables exist, so the setup script has run.
+- Connection settings live in a `.env` file (`VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY`). App previously crashed with "supabaseUrl is required" when `.env` was missing; it was created pointing at the user's project.
+- **Pending: the anon key in `.env` belongs to the old Bolt-provisioned project (`niiioulbyprxrczxunav`) and is rejected by the user's project.** User must copy the publishable (anon) key from their dashboard (Settings → API keys) so it can be wired in. Secret/service_role key must never go in the app; user previously advised to rotate any secret key shared in chat.
+- Users must (re-)sign-up on this project; no data migration from the old project.
 
 ## Open questions & assumptions
 
-- **Pending: user must run `supabase_setup_your_project.sql` in their Supabase SQL Editor.** Until then, sign-up/sign-in works but saving scores fails. Verify end-to-end connection once they confirm it ran.
+- **Awaiting user's publishable (anon) key** for the `ivrulbhjczeyeiouwwxe` project; until it replaces the old key in `.env`, sign-in and score saving will fail even though the URL is correct.
 - Whether audio/scoring/star ratings will extend to all Kikuyu lessons and remaining Kalenjin lessons.
 - Whether practice summaries should be persisted across sessions (best scores already persist online).
 - Whether future lessons follow the same sections pattern or revert to flashcards.
