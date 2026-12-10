@@ -24,11 +24,8 @@ export function Login() {
       navigate('/');
     } catch (err: any) {
       let errorMessage = 'Failed to log in. Please try again.';
-      if (err.code === 'auth/user-not-found') errorMessage = 'No account found with this email. Please sign up first.';
-      else if (err.code === 'auth/wrong-password') errorMessage = 'Incorrect password. Please try again.';
-      else if (err.code === 'auth/invalid-email') errorMessage = 'Please enter a valid email address.';
-      else if (err.code === 'auth/user-disabled') errorMessage = 'This account has been disabled.';
-      else if (err.code === 'auth/invalid-credential') errorMessage = 'Invalid credentials. Please check your email and password.';
+      if (err.code === 'InvalidAPICredentialsException' || err.name === 'AuthApiError') errorMessage = 'Invalid credentials. Please check your email and password.';
+      else if (err.message) errorMessage = err.message;
       setError(errorMessage);
       setLoading(false);
     }

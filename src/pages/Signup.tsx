@@ -28,9 +28,9 @@ export function Signup() {
       navigate('/');
     } catch (err: any) {
       let errorMessage = 'Failed to create account. Please try again.';
-      if (err.code === 'auth/email-already-in-use') errorMessage = 'This email is already registered. Please log in instead.';
-      else if (err.code === 'auth/invalid-email') errorMessage = 'Please enter a valid email address.';
-      else if (err.code === 'auth/weak-password') errorMessage = 'Password is too weak. Please choose a stronger password.';
+      if (err.message?.includes('already registered') || err.message?.includes('already exists')) errorMessage = 'This email is already registered. Please log in instead.';
+      else if (err.message?.includes('at least 6')) errorMessage = 'Password is too weak. Please choose a stronger password.';
+      else if (err.message) errorMessage = err.message;
       setError(errorMessage);
       setLoading(false);
     }

@@ -8,8 +8,8 @@
 - Audio pronunciation feature: users listen to real recordings, record themselves, and compare side-by-side. Covers Kalenjin Lesson 1 and Kikuyu Numbers lesson.
 - Scoring tracks correct responses across practice and quiz questions; results screen shows combined summary.
 - Results screen: 1–3 star rating (gold stars pop in staggered): 3 stars at ≥90% combined, 2 at ≥70%, 1 otherwise. Combined % counts speaking lines practiced + quiz questions.
-- Best quiz scores per lesson are persisted in an online database and shown as percentage badges on lesson list items.
-- App has a sign-in flow ("Start Learning" requires being signed in); guest browsing is now possible when sign-in can't be verified.
+- Best quiz scores per lesson are persisted online and shown as percentage badges on lesson list items.
+- App has a sign-in flow ("Start Learning" requires being signed in); guest browsing is possible when sign-in can't be verified.
 
 ## Brand personality & voice
 
@@ -37,19 +37,21 @@
 - Non-blocking best-scores: lesson list renders immediately; score badges hydrate in the background from the online database.
 - Data model supports `conversation` sections, `table` sections, flashcards, quizzes; quizzes generated from lesson tables/conversation.
 - Audio files stored as `.m4a` under `public/audio/`. Kalenjin: `kalenjin conversation N.m4a`; word audio uses lowercase phrase filename. Kikuyu numbers audio in a `numbers` folder; compound numbers use underscores in filenames. A `zero_to_ten.m4a` read-through wired atop the 0–10 page.
-- Exclusive audio playback (app-wide): starting any clip instantly stops any currently playing clip; normal playback resumes on natural completion. Shared helper wired into all playback sites.
-- Audio loading strategy: no bulk prefetch or "Preparing audio" gate; each clip loads individually on first tap with visible per-button loading feedback; played clips are browser-cached. Loading state tracked via button index + audio "playing" event, reset when sources change.
+- Exclusive audio playback (app-wide): starting any clip instantly stops any currently playing clip. Shared helper wired into all playback sites.
+- Audio loading strategy: no bulk prefetch; each clip loads individually on first tap with visible per-button loading feedback; played clips are browser-cached.
 - Microphone recording requires HTTPS or localhost.
 - User manually adds audio files; code gracefully handles missing files. Some compound numbers (e.g. 21–29) still lack recordings.
 - "Dynamic sounds": conversation lines auto-play as revealed, with Sound on/off toggle; autoplay only after user interaction.
 - Speaking score is self-checked ("Did you match the original?" Yes / Not yet) — deliberately avoids speech recognition.
 - Practice scoring wired via lesson screen into Quiz component; tally resets when opening a different lesson.
-- Fixed seed-sync bug: empty audio fields on quiz questions no longer break auto-seeding.
-- **Auth gate must not block the app (fixed "lessons aren't loading"):** the whole app was wrapped behind a Firebase sign-in check; when that service was unreachable, the app stayed on a blank spinner forever. Fixed with a timeout — if the auth check doesn't answer in a few seconds, the app opens as guest so languages/lessons are always browsable. Sign-in still works normally when reachable.
-- Project is wired to Firebase (auth + best-scores store); a Supabase database is also available in the project — potential mismatch to reconcile.
+- Auth gate must not block the app: a timeout opens the app as guest if the auth check doesn't answer in a few seconds; sign-in works normally when reachable.
+- **Backend migration complete: Firebase fully removed; Supabase is now the sole backend** (auth + data). Sign-up/log-in use Supabase email/password auth. Tables: quiz results (pre-existing), lesson completion, and per-user language choice. RLS fixed so each signed-in user reads/writes only their own rows; anonymous privileges revoked on the new tables.
+- The provisioned/wired Supabase project is `nrtdhxqnqnfmobvrqwlv...`, not the `ivrulbhjczeyeiouwwxe...` URL the user pasted (different project) — kept the wired project since its keys are available; flagged to user.
+- Supabase accounts are fresh — users from the Firebase era must re-sign-up.
 
 ## Open questions & assumptions
 
+- User pasted a different Supabase project URL than the wired one — confirm which project they actually want; switching would need that project's URL and anon key.
 - Whether audio/scoring/star ratings will extend to all Kikuyu lessons and remaining Kalenjin lessons.
 - Whether practice summaries should be persisted across sessions (best scores already persist online).
 - Whether future lessons follow the same sections pattern or revert to flashcards.
@@ -58,5 +60,4 @@
 - User has not added recordings for some compound Kikuyu numbers yet; may add later.
 - Whether fully on-demand audio is acceptable on very slow connections — revisit if first-play latency complaints return.
 - Offline behavior of the online best-scores store not yet specified.
-- Firebase vs Supabase duplication in the project — whether to consolidate onto one backend.
 - Exact guest-mode behavior details (e.g. whether guests should be prompted again to sign in before scoring/practice) not yet specified.

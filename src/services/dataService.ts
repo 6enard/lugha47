@@ -1,15 +1,5 @@
-import { db } from '../lib/firebase';
-import {
-  doc,
-  setDoc,
-  collection,
-  query,
-  where,
-  getDocs,
-  orderBy,
-} from 'firebase/firestore';
+import { supabase } from '../lib/supabase';
 import staticData from '../data/lessons.json';
-import { seedFirestoreIfEmpty } from './seedService';
 import {
   kikuyuAlphabetLesson,
   kikuyuAlphabetContent,
@@ -22,27 +12,10 @@ import {
 } from '../data/kikuyuNumbers';
 
 const sharedLessons = (staticData.lessons as Lesson[]).sort((a, b) => a.orderIndex - b.orderIndex);
-const sharedContent = staticData.lessonContent as LessonContent[];
-const sharedQuiz = (staticData.quizQuestions || []) as QuizQuestion[];
 
 const allLessons = [...sharedLessons, kikuyuAlphabetLesson, kikuyuNumbersLesson].sort((a, b) => a.orderIndex - b.orderIndex);
-const allContent = [...sharedContent, ...kikuyuAlphabetContent, ...kikuyuNumbersContent] as LessonContent[];
-const allQuiz = [...sharedQuiz, ...kikuyuAlphabetQuiz, ...kikuyuNumbersQuiz] as QuizQuestion[];
-
-const languageLessons: Record<string, Lesson[]> = {};
-for (const lesson of allLessons) {
-  const langId = (lesson as Lesson & { languageId?: string }).languageId;
-  if (langId) {
-    if (!languageLessons[langId]) languageLessons[langId] = [];
-    languageLessons[langId].push(lesson);
-  } else {
-    for (const id of ['kalenjin', 'kikuyu', 'luo', 'kamba', 'luhya', 'gusii', 'somali']) {
-      if (!languageLessons[id]) languageLessons[id] = [];
-      languageLessons[id].push(lesson);
-    }
-  }
-}
-Object.values(languageLessons).forEach((list) => list.sort((a, b) => a.orderIndex - b.orderIndex));
+const allContent = [...(staticData.lessonContent as LessonContent[]), ...kikuyuAlphabetContent, ...kikuyuNumbersContent] as LessonContent[];
+const allQuiz = [...((staticData.quizQuestions || []) as QuizQuestion[]), ...kikuyuAlphabetQuiz, ...kikuyuNumbersQuiz] as QuizQuestion[];
 
 export interface Language {
   id: string;
@@ -106,22 +79,6 @@ export interface QuizResult {
   completedAt: Date;
 }
 
-let seedPromise: Promise<void> | null = null;
-
-// Content (languages, lessons, quiz questions) is bundled with the app, so reads
-// resolve instantly from static data. Seeding/syncing runs in the background so
-// writes (progress, quiz results) have somewhere to land.
-function ensureSeeded(): Promise<void> {
-  if (!seedPromise) {
-    seedPromise = seedFirestoreIfEmpty();
-  }
-  return seedPromise;
-}
-
-function triggerSeed(): void {
-  void ensureSeeded().catch(() => undefined);
-}
-
 function filterLessonsByLanguage(lessons: Lesson[], languageId?: string): Lesson[] {
   if (!languageId) return lessons.sort((a, b) => a.orderIndex - b.orderIndex);
   return lessons
@@ -130,17 +87,14 @@ function filterLessonsByLanguage(lessons: Lesson[], languageId?: string): Lesson
 }
 
 export const getLanguages = async (): Promise<Language[]> => {
-  triggerSeed();
   return staticData.languages as Language[];
 };
 
 export const getLessons = async (languageId?: string): Promise<Lesson[]> => {
-  triggerSeed();
   return filterLessonsByLanguage(allLessons, languageId);
 };
 
 export const getLessonContent = async (lessonId: string): Promise<LessonContent[]> => {
-  triggerSeed();
   return allContent
     .filter((c) => c.lessonId === lessonId)
     .sort((a, b) => a.orderIndex - b.orderIndex);
@@ -150,26 +104,22 @@ export const saveUserLanguageSelection = async (
   userId: string,
   languageId: string
 ): Promise<void> => {
-  try {
-    const docRef = doc(db, 'users', userId, 'languages', languageId);
-    await setDoc(docRef, {
-      languageId,
-      createdAt: new Date(),
-    });
-  } catch (error) {
-    console.error('Error saving language selection:', error);
-  }
+  const { error } = await supabase
+    .from('user_languages')
+    .upsert({ user_id: userId, language_id: languageId });
+  if (error) console.error('Error saving language selection:', error);
 };
 
 export const getUserLanguages = async (userId: string): Promise<string[]> => {
-  try {
-    const languagesRef = collection(db, 'users', userId, 'languages');
-    const snapshot = await getDocs(languagesRef);
-    return snapshot.docs.map((doc) => doc.data().languageId);
-  } catch (error) {
+  const { data, error } = await supabase
+    .from('user_languages')
+    .select('language_id')
+    .eq('user_id', userId);
+  if (error) {
     console.error('Error fetching user languages:', error);
     return [];
   }
+  return (data ?? []).map((row: { language_id: string }) => row.language_id);
 };
 
 export const saveUserProgress = async (
@@ -177,90 +127,83 @@ export const saveUserProgress = async (
   lessonId: string,
   completed: boolean
 ): Promise<void> => {
-  try {
-    const docRef = doc(db, 'users', userId, 'progress', lessonId);
-    await setDoc(docRef, {
-      lessonId,
+  const { error } = await supabase
+    .from('user_progress')
+    .upsert({
+      user_id: userId,
+      lesson_id: lessonId,
       completed,
-      completedAt: completed ? new Date() : null,
-      updatedAt: new Date(),
+      completed_at: completed ? new Date().toISOString() : null,
+      updated_at: new Date().toISOString(),
     });
-  } catch (error) {
-    console.error('Error saving user progress:', error);
-  }
+  if (error) console.error('Error saving user progress:', error);
 };
 
 export const getUserProgress = async (userId: string): Promise<Record<string, boolean>> => {
-  try {
-    const progressRef = collection(db, 'users', userId, 'progress');
-    const snapshot = await getDocs(progressRef);
-
-    const progressMap: Record<string, boolean> = {};
-    snapshot.docs.forEach((doc) => {
-      progressMap[doc.data().lessonId] = doc.data().completed;
-    });
-
-    return progressMap;
-  } catch (error) {
+  const { data, error } = await supabase
+    .from('user_progress')
+    .select('lesson_id, completed')
+    .eq('user_id', userId);
+  if (error) {
     console.error('Error fetching user progress:', error);
     return {};
   }
+  const progressMap: Record<string, boolean> = {};
+  for (const row of data ?? []) {
+    progressMap[row.lesson_id] = row.completed;
+  }
+  return progressMap;
 };
 
 export const getQuizQuestions = async (lessonId: string): Promise<QuizQuestion[]> => {
-  triggerSeed();
   return allQuiz
     .filter((q) => q.lessonId === lessonId)
     .sort((a, b) => a.orderIndex - b.orderIndex);
 };
 
 export const saveQuizResult = async (result: QuizResult): Promise<void> => {
-  try {
-    const docRef = doc(collection(db, 'users', result.userId, 'quizResults'));
-    await setDoc(docRef, {
-      lessonId: result.lessonId,
-      languageId: result.languageId,
-      score: result.score,
-      totalQuestions: result.totalQuestions,
-      percentage: result.percentage,
-      completedAt: result.completedAt,
-    });
-  } catch (error) {
-    console.error('Error saving quiz result:', error);
-  }
+  const { error } = await supabase.from('quiz_results').insert({
+    user_id: result.userId,
+    lesson_id: result.lessonId,
+    language_id: result.languageId,
+    score: result.score,
+    total_questions: result.totalQuestions,
+    percentage: result.percentage,
+    completed_at: result.completedAt.toISOString(),
+  });
+  if (error) console.error('Error saving quiz result:', error);
 };
 
 export const getQuizResults = async (userId: string, lessonId?: string): Promise<QuizResult[]> => {
-  try {
-    const resultsRef = collection(db, 'users', userId, 'quizResults');
-    let q = query(resultsRef);
-
-    if (lessonId) {
-      q = query(resultsRef, where('lessonId', '==', lessonId));
-    }
-
-    const snapshot = await getDocs(q);
-    return snapshot.docs.map((doc) => ({
-      id: doc.id,
-      userId,
-      ...doc.data(),
-    })) as QuizResult[];
-  } catch (error) {
+  let q = supabase
+    .from('quiz_results')
+    .select('id, user_id, lesson_id, language_id, score, total_questions, percentage, completed_at')
+    .eq('user_id', userId);
+  if (lessonId) {
+    q = q.eq('lesson_id', lessonId);
+  }
+  const { data, error } = await q;
+  if (error) {
     console.error('Error fetching quiz results:', error);
     return [];
   }
+  return (data ?? []).map((row: any) => ({
+    id: row.id,
+    userId: row.user_id,
+    lessonId: row.lesson_id,
+    languageId: row.language_id,
+    score: row.score,
+    totalQuestions: row.total_questions,
+    percentage: row.percentage,
+    completedAt: new Date(row.completed_at),
+  }));
 };
 
 export const getUserBestScores = async (userId: string): Promise<Record<string, number>> => {
-  try {
-    const results = await getQuizResults(userId);
-    const best: Record<string, number> = {};
-    for (const r of results) {
-      best[r.lessonId] = Math.max(best[r.lessonId] ?? 0, r.percentage);
-    }
-    return best;
-  } catch (error) {
-    console.error('Error fetching best quiz scores:', error);
-    return {};
+  const results = await getQuizResults(userId);
+  const best: Record<string, number> = {};
+  for (const r of results) {
+    best[r.lessonId] = Math.max(best[r.lessonId] ?? 0, r.percentage);
   }
+  return best;
 };

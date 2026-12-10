@@ -1,12 +1,6 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
-import {
-  createUserWithEmailAndPassword,
-  signInWithEmailAndPassword,
-  signOut,
-  onAuthStateChanged,
-} from 'firebase/auth';
-import { auth, db } from '../lib/firebase';
-import { doc, setDoc } from 'firebase/firestore';
+import { supabase } from '../lib/supabase';
+import type { Session } from '@supabase/supabase-js';
 
 interface User {
   uid: string;
@@ -34,6 +28,14 @@ export function useAuth() {
   return context;
 }
 
+function toUser(session: Session | null): User | null {
+  if (!session?.user) return null;
+  return {
+    uid: session.user.id,
+    email: session.user.email || '',
+  };
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
@@ -44,61 +46,44 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // the whole app hostage behind the spinner — show it signed out instead.
     const fallback = setTimeout(() => setLoading(false), 4000);
 
-    const unsubscribe = onAuthStateChanged(
-      auth,
-      (firebaseUser) => {
+    supabase.auth
+      .getSession()
+      .then(({ data }) => {
         clearTimeout(fallback);
-        if (firebaseUser) {
-          setUser({
-            uid: firebaseUser.uid,
-            email: firebaseUser.email || '',
-          });
-        } else {
-          setUser(null);
-        }
+        setUser(toUser(data.session));
         setLoading(false);
-      },
-      () => {
+      })
+      .catch(() => {
         clearTimeout(fallback);
         setLoading(false);
-      }
-    );
+      });
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(toUser(session));
+      setLoading(false);
+    });
 
     return () => {
       clearTimeout(fallback);
-      unsubscribe();
+      subscription.unsubscribe();
     };
   }, []);
 
   const signup = async (email: string, password: string) => {
-    const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-
-    try {
-      await setDoc(doc(db, 'users', userCredential.user.uid), {
-        email: userCredential.user.email,
-        createdAt: new Date(),
-      });
-    } catch (error: any) {
-      console.warn('Failed to create user profile:', error);
-    }
-
-    setUser({
-      uid: userCredential.user.uid,
-      email: userCredential.user.email || email,
-    });
+    const { error } = await supabase.auth.signUp({ email, password });
+    if (error) throw error;
   };
 
   const login = async (email: string, password: string) => {
-    const userCredential = await signInWithEmailAndPassword(auth, email, password);
-
-    setUser({
-      uid: userCredential.user.uid,
-      email: userCredential.user.email || email,
-    });
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) throw error;
   };
 
   const logout = async () => {
-    await signOut(auth);
+    const { error } = await supabase.auth.signOut();
+    if (error) throw error;
     setUser(null);
   };
 
