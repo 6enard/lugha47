@@ -9,6 +9,7 @@
 - Scoring tracks correct responses across practice and quiz questions; results screen shows combined summary.
 - Results screen: 1–3 star rating (gold stars pop in staggered): 3 stars at ≥90% combined, 2 at ≥70%, 1 otherwise. Combined % counts speaking lines practiced + quiz questions.
 - Best quiz scores per lesson are persisted in an online database and shown as percentage badges on lesson list items.
+- App has a sign-in flow ("Start Learning" requires being signed in); guest browsing is now possible when sign-in can't be verified.
 
 ## Brand personality & voice
 
@@ -33,17 +34,19 @@
 
 - Vite + React framework.
 - Lesson data lives in a seed service with a version number; version bumped when lesson content changes. Lesson/language lists come from bundled data and should render instantly — no screen may block on network before showing them.
-- **Non-blocking best-scores (fixed slow "Loading lessons"):** the lesson list loading screen previously waited on the best-scores fetch from the online database, freezing the UI when the connection was slow. Now lessons render immediately; score badges hydrate quietly in the background when the database responds. Language selection screen verified to have no similar blocking fetch.
+- Non-blocking best-scores: lesson list renders immediately; score badges hydrate in the background from the online database.
 - Data model supports `conversation` sections, `table` sections, flashcards, quizzes; quizzes generated from lesson tables/conversation.
 - Audio files stored as `.m4a` under `public/audio/`. Kalenjin: `kalenjin conversation N.m4a`; word audio uses lowercase phrase filename. Kikuyu numbers audio in a `numbers` folder; compound numbers use underscores in filenames. A `zero_to_ten.m4a` read-through wired atop the 0–10 page.
-- **Exclusive audio playback (app-wide):** starting any clip instantly stops any currently playing clip; normal playback resumes on natural completion. Implemented via a shared helper wired into all playback sites.
-- **Audio loading strategy — final (user still found lesson-entry prefetch slow):** removed the bulk prefetch and the "Preparing audio" gate entirely; lessons open instantly and each clip loads individually on first tap with visible loading feedback. Once played, clips are browser-cached and later taps are instant. Loading state wired per-button (tracked via button index + audio "playing" event) and reset when sources change.
+- Exclusive audio playback (app-wide): starting any clip instantly stops any currently playing clip; normal playback resumes on natural completion. Shared helper wired into all playback sites.
+- Audio loading strategy: no bulk prefetch or "Preparing audio" gate; each clip loads individually on first tap with visible per-button loading feedback; played clips are browser-cached. Loading state tracked via button index + audio "playing" event, reset when sources change.
 - Microphone recording requires HTTPS or localhost.
 - User manually adds audio files; code gracefully handles missing files. Some compound numbers (e.g. 21–29) still lack recordings.
 - "Dynamic sounds": conversation lines auto-play as revealed, with Sound on/off toggle; autoplay only after user interaction.
 - Speaking score is self-checked ("Did you match the original?" Yes / Not yet) — deliberately avoids speech recognition.
 - Practice scoring wired via lesson screen into Quiz component; tally resets when opening a different lesson.
 - Fixed seed-sync bug: empty audio fields on quiz questions no longer break auto-seeding.
+- **Auth gate must not block the app (fixed "lessons aren't loading"):** the whole app was wrapped behind a Firebase sign-in check; when that service was unreachable, the app stayed on a blank spinner forever. Fixed with a timeout — if the auth check doesn't answer in a few seconds, the app opens as guest so languages/lessons are always browsable. Sign-in still works normally when reachable.
+- Project is wired to Firebase (auth + best-scores store); a Supabase database is also available in the project — potential mismatch to reconcile.
 
 ## Open questions & assumptions
 
@@ -53,5 +56,7 @@
 - Whether the matching exercise appears beyond its current lesson(s).
 - Whether the app will support more languages beyond Kalenjin and Kikuyu (structure is language-agnostic).
 - User has not added recordings for some compound Kikuyu numbers yet; may add later.
-- Whether fully on-demand audio (no prefetch) is acceptable on very slow connections — first tap on an un-cached clip now takes a moment; revisit if users want faster first playback.
-- Offline behavior of the online best-scores store (fallback handling) not yet explicitly specified.
+- Whether fully on-demand audio is acceptable on very slow connections — revisit if first-play latency complaints return.
+- Offline behavior of the online best-scores store not yet specified.
+- Firebase vs Supabase duplication in the project — whether to consolidate onto one backend.
+- Exact guest-mode behavior details (e.g. whether guests should be prompted again to sign in before scoring/practice) not yet specified.

@@ -40,19 +40,34 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [authGateOpen, setAuthGateOpen] = useState(false);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
-      if (firebaseUser) {
-        setUser({
-          uid: firebaseUser.uid,
-          email: firebaseUser.email || '',
-        });
-      } else {
-        setUser(null);
-      }
-      setLoading(false);
-    });
+    // If the auth service is unreachable (offline, blocked network), don't hold
+    // the whole app hostage behind the spinner — show it signed out instead.
+    const fallback = setTimeout(() => setLoading(false), 4000);
 
-    return () => unsubscribe();
+    const unsubscribe = onAuthStateChanged(
+      auth,
+      (firebaseUser) => {
+        clearTimeout(fallback);
+        if (firebaseUser) {
+          setUser({
+            uid: firebaseUser.uid,
+            email: firebaseUser.email || '',
+          });
+        } else {
+          setUser(null);
+        }
+        setLoading(false);
+      },
+      () => {
+        clearTimeout(fallback);
+        setLoading(false);
+      }
+    );
+
+    return () => {
+      clearTimeout(fallback);
+      unsubscribe();
+    };
   }, []);
 
   const signup = async (email: string, password: string) => {
