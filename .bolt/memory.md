@@ -46,14 +46,15 @@
 - Practice scoring wired via lesson screen into Quiz component; tally resets when opening a different lesson.
 - Auth gate must not block the app: a timeout opens the app as guest if the auth check doesn't answer in a few seconds; sign-in works normally when reachable.
 - **Supabase is the sole backend** (auth + data); Firebase fully removed. Sign-up/log-in use Supabase email/password auth. Tables: quiz results, lesson completion, and per-user language choice. RLS: each signed-in user reads/writes only their own rows; anonymous privileges revoked.
-- **Backend now pointed at the user's own Supabase project `ivrulbhjczeyeiouwwxe` (`https://ivrulbhjczeyeiouwwxe.supabase.co`), user-requested.** Confirmed reachable; all tables exist, so the setup script has run.
-- Connection settings live in a `.env` file (`VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY`). App previously crashed with "supabaseUrl is required" when `.env` was missing; it was created pointing at the user's project.
-- **Pending: the anon key in `.env` belongs to the old Bolt-provisioned project (`niiioulbyprxrczxunav`) and is rejected by the user's project.** User must copy the publishable (anon) key from their dashboard (Settings → API keys) so it can be wired in. Secret/service_role key must never go in the app; user previously advised to rotate any secret key shared in chat.
+- **Backend pointed at the user's own Supabase project `ivrulbhjczeyeiouwwxe` (`https://ivrulbhjczeyeiouwwxe.supabase.co`). Confirmed reachable; all tables exist.**
+- Connection settings live in a `.env` file (`VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY`). App crashes with "supabaseUrl is required" if `.env` is missing.
+- **Auth blocker (current): "email rate limit exceeded" on sign-up/login.** Cause: Supabase's "Confirm email" is ON and free-tier confirmation-email quota was exhausted by repeated attempts; no accounts were created. **Fix given to user: disable "Confirm email" in Supabase dashboard (Authentication → Sign In / Providers → Email → toggle off)** — the app doesn't rely on email confirmation, and this permanently avoids the email quota. Alternative: wait ~1 hour and retry.
+- The anon key in `.env` is now accepted (requests reach the project), so the earlier wrong-key issue appears resolved.
 - Users must (re-)sign-up on this project; no data migration from the old project.
 
 ## Open questions & assumptions
 
-- **Awaiting user's publishable (anon) key** for the `ivrulbhjczeyeiouwwxe` project; until it replaces the old key in `.env`, sign-in and score saving will fail even though the URL is correct.
+- **Awaiting user confirmation** that "Confirm email" was disabled and sign-up now works; verify end to end once they respond.
 - Whether audio/scoring/star ratings will extend to all Kikuyu lessons and remaining Kalenjin lessons.
 - Whether practice summaries should be persisted across sessions (best scores already persist online).
 - Whether future lessons follow the same sections pattern or revert to flashcards.
