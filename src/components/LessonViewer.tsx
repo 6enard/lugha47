@@ -131,6 +131,8 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
   useEffect(() => {
     const loadLessons = async () => {
       try {
+        // Lessons and their content are bundled with the app, so this resolves
+        // instantly — the list must never wait on the network.
         const lessonsData = await getLessons(languageId);
         const lessonsWithContent = await Promise.all(
           lessonsData.map(async (lesson) => {
@@ -139,11 +141,6 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
           })
         );
         setLessons(lessonsWithContent);
-
-        if (user) {
-          const scores = await getUserBestScores(user.uid);
-          setBestScores(scores);
-        }
       } catch (error) {
         console.error('Error loading lessons:', error);
       } finally {
@@ -151,6 +148,15 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
       }
     };
     loadLessons();
+  }, [languageId]);
+
+  // Best scores come from the online database; load them out of band so a slow
+  // connection delays only the little score badges, never the lesson list.
+  useEffect(() => {
+    if (!user) return;
+    getUserBestScores(user.uid)
+      .then(setBestScores)
+      .catch(() => undefined);
   }, [user, languageId]);
 
   const handleStartSentences = () => {
