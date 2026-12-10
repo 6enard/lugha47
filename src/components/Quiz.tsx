@@ -51,6 +51,7 @@ export function Quiz({ questions, languageId, onComplete, onRetry, onBackToLesso
   const [score, setScore] = useState(0);
   const [isComplete, setIsComplete] = useState(false);
   const [audioPlaying, setAudioPlaying] = useState(false);
+  const [audioLoading, setAudioLoading] = useState(false);
   const [celebrated, setCelebrated] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
@@ -62,6 +63,7 @@ export function Quiz({ questions, languageId, onComplete, onRetry, onBackToLesso
     audioRef.current?.pause();
     audioRef.current = null;
     setAudioPlaying(false);
+    setAudioLoading(false);
   }, [currentQuestionAudio]);
 
   const playQuestionAudio = () => {
@@ -74,14 +76,18 @@ export function Quiz({ questions, languageId, onComplete, onRetry, onBackToLesso
       audio.pause();
       audio.currentTime = 0;
       setAudioPlaying(false);
+      setAudioLoading(false);
     };
     trackAudioPlayer(stop);
     const finish = () => {
       untrackAudioPlayer(stop);
       setAudioPlaying(false);
+      setAudioLoading(false);
     };
     audio.onended = finish;
     audio.onerror = finish;
+    audio.onplaying = () => setAudioLoading(false);
+    setAudioLoading(true);
     setAudioPlaying(true);
     audio.play().catch(finish);
   };
@@ -267,14 +273,24 @@ export function Quiz({ questions, languageId, onComplete, onRetry, onBackToLesso
         {currentQuestion.audioSrc && (
           <button
             type="button"
-            onClick={audioPlaying ? () => { audioRef.current?.pause(); setAudioPlaying(false); } : playQuestionAudio}
+            onClick={
+              audioPlaying || audioLoading
+                ? () => {
+                    audioRef.current?.pause();
+                    setAudioPlaying(false);
+                    setAudioLoading(false);
+                  }
+                : playQuestionAudio
+            }
             className="btn btn-secondary px-5 py-3 flex items-center gap-2 mb-6"
           >
             <FontAwesomeIcon
-              icon={audioPlaying ? faStop : faVolumeHigh}
-              className={`text-base ${audioPlaying ? 'text-kanga-600' : 'text-forest-600'}`}
+              icon={audioPlaying || audioLoading ? faStop : faVolumeHigh}
+              className={`text-base ${audioPlaying || audioLoading ? 'text-kanga-600' : 'text-forest-600'} ${audioLoading ? 'animate-pulse' : ''}`}
             />
-            <span className="text-sm">{audioPlaying ? 'Playing… tap to stop' : 'Play audio'}</span>
+            <span className="text-sm">
+              {audioLoading ? 'Loading audio…' : audioPlaying ? 'Playing… tap to stop' : 'Play audio'}
+            </span>
           </button>
         )}
 

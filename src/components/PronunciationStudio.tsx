@@ -28,6 +28,7 @@ export function PronunciationStudio({ audioSrc, variants, variant = 'full', onPr
   const hasVariants = !!variants && variants.length > 0;
 
   const [nativeError, setNativeError] = useState(false);
+  const [loadingIdx, setLoadingIdx] = useState<number | null>(null);
   const [availability, setAvailability] = useState<boolean[] | null>(null);
   const [activeVariant, setActiveVariant] = useState(0);
   const [isRecording, setIsRecording] = useState(false);
@@ -56,6 +57,7 @@ export function PronunciationStudio({ audioSrc, variants, variant = 'full', onPr
     setNativeError(false);
     setActiveVariant(0);
     setAvailability(null);
+    setLoadingIdx(null);
     // Discard any recording from the previous phrase so it never appears on another line
     if (recorderRef.current && isRecording) {
       recorderRef.current.onstop = null;
@@ -109,11 +111,13 @@ export function PronunciationStudio({ audioSrc, variants, variant = 'full', onPr
       audio.pause();
       audio.currentTime = 0;
       setPlaying(null);
+      setLoadingIdx(null);
     };
     trackAudioPlayer(stop);
     const finish = () => {
       untrackAudioPlayer(stop);
       setPlaying(null);
+      setLoadingIdx(null);
     };
     audio.onended = () => {
       finish();
@@ -123,6 +127,10 @@ export function PronunciationStudio({ audioSrc, variants, variant = 'full', onPr
       finish();
       if (which === 'native') setNativeError(true);
     };
+    // The moment the clip actually starts sounding, the loading state clears;
+    // until then the button shows the learner it is on its way.
+    audio.onplaying = () => setLoadingIdx(null);
+    if (which === 'native') setLoadingIdx(-1);
     setPlaying(which);
     audio.play().catch(() => {
       finish();
@@ -134,6 +142,7 @@ export function PronunciationStudio({ audioSrc, variants, variant = 'full', onPr
     const src = sources[idx]?.src;
     if (!src) return;
     setActiveVariant(idx);
+    setLoadingIdx(idx);
     playAudio(src, 'native');
   };
 
@@ -201,22 +210,28 @@ export function PronunciationStudio({ audioSrc, variants, variant = 'full', onPr
   const anyAvailable = availability?.some(Boolean) ?? false;
   const probing = sources.length > 0 && availability === null;
 
+  const isLoadingVariant = (idx: number) =>
+    loadingIdx !== null && (loadingIdx === -1 || loadingIdx === idx) && playing === 'native';
+
   const listenButtons = availableSources.map((s, idx) => (
     <button
       key={s.src}
       type="button"
       onClick={() => handleListen(idx)}
       disabled={false}
-      title={`Listen to "${s.label}"`}
+      title={isLoadingVariant(idx) ? `Loading "${s.label}"…` : `Listen to "${s.label}"`}
       className={`btn btn-secondary flex items-center gap-2 ${
         compact ? 'px-3 py-2 text-sm' : 'px-4 py-2.5'
       } ${playing === 'native' && activeVariant === idx ? 'ring-2 ring-forest-300' : ''}`}
     >
-      <FontAwesomeIcon icon={faVolumeHigh} className="text-base text-forest-600" />
+      <FontAwesomeIcon
+        icon={faVolumeHigh}
+        className={`text-base text-forest-600 ${isLoadingVariant(idx) ? 'animate-pulse' : ''}`}
+      />
       {multi ? (
-        <span className="text-xs">{s.label}</span>
+        <span className="text-xs">{isLoadingVariant(idx) ? 'Loading…' : s.label}</span>
       ) : (
-        !compact && <span className="text-sm">Listen</span>
+        !compact && <span className="text-sm">{isLoadingVariant(idx) ? 'Loading…' : 'Listen'}</span>
       )}
     </button>
   ));
@@ -305,6 +320,8 @@ export function PronunciationStudio({ audioSrc, variants, variant = 'full', onPr
     <span className="text-xs text-kanga-600">{recordError}</span>
   ) : selfCheck ? (
     <>{selfCheck}</>
+  ) : loadingIdx !== null && playing === 'native' ? (
+    <span className="text-xs text-ink-400">Loading audio…</span>
   ) : !anyAvailable && !probing && nativeError ? (
     <span className="text-xs text-ink-400">Audio not added yet</span>
   ) : recordedUrl ? (

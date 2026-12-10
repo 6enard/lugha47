@@ -26,7 +26,7 @@
 - Deterministic cartoon avatars derived from speaker names, consistent across views.
 - Results screen: staggered pop-in stars, then side-by-side summary cards (speaking card only if at least one line practiced).
 - Kikuyu Numbers lesson uses grouped pages (0–10, 11–19, 20s, hundreds and beyond) with a 15-question quiz.
-- Audio preload gate: entering a lesson shows a brief "Preparing audio" screen until that lesson's recordings are ready, so playback is instant on first tap.
+- Per-audio-button loading feedback: pulsing icon + "Loading…" on the tapped Listen button, plus a "Loading audio…" status note next to buttons (also on quiz Play audio) so slow clips never look broken.
 
 ## Decisions, constraints & rationale
 
@@ -34,8 +34,8 @@
 - Lesson data lives in a seed service with a version number; version bumped when lesson content changes.
 - Data model supports `conversation` sections, `table` sections, flashcards, quizzes; quizzes generated from lesson tables/conversation.
 - Audio files stored as `.m4a` under `public/audio/`. Kalenjin: `kalenjin conversation N.m4a`; word audio uses lowercase phrase filename. Kikuyu numbers audio in a `numbers` folder; compound numbers use underscores in filenames. A `zero_to_ten.m4a` read-through wired atop the 0–10 page.
-- **Exclusive audio playback (app-wide):** starting any clip instantly stops any currently playing clip, so recordings never overlap; normal playback resumes on natural completion. Implemented via a shared helper wired into all playback sites.
-- **Audio loading strategy — revised sweet spot (user complained all-lesson prefetch was too slow):** background prefetch narrowed to only the first lesson while the lesson list shows; entering any other lesson awaits only that lesson's audio behind the "Preparing audio" gate. Wait is capped at 4 seconds so slow connections always open the lesson — remaining clips stream on tap; lessons stay cached in the browser after first load. Fixed a startup bug (helper used before definition) and a crash that blocked lesson loading.
+- **Exclusive audio playback (app-wide):** starting any clip instantly stops any currently playing clip; normal playback resumes on natural completion. Implemented via a shared helper wired into all playback sites.
+- **Audio loading strategy — final (user still found lesson-entry prefetch slow):** removed the bulk prefetch and the "Preparing audio" gate entirely; lessons open instantly and each clip loads individually on first tap with visible loading feedback. Once played, clips are browser-cached and later taps are instant. Loading state wired per-button (tracked via button index + audio "playing" event) and reset when sources change.
 - Microphone recording requires HTTPS or localhost.
 - User manually adds audio files; code gracefully handles missing files. Some compound numbers (e.g. 21–29) still lack recordings.
 - "Dynamic sounds": conversation lines auto-play as revealed, with Sound on/off toggle; autoplay only after user interaction.
@@ -51,4 +51,4 @@
 - Whether the matching exercise appears beyond its current lesson(s).
 - Whether the app will support more languages beyond Kalenjin and Kikuyu (structure is language-agnostic).
 - User has not added recordings for some compound Kikuyu numbers yet; may add later.
-- Whether the 4-second gate cap and first-lesson-only prefetch strike the right balance as content grows; may need tuning if users still report slow loads on other lessons.
+- Whether fully on-demand audio (no prefetch) is acceptable on very slow connections — first tap on an un-cached clip now takes a moment; revisit if users want faster first playback.

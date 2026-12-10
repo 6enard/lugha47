@@ -27,13 +27,9 @@ import {
   kalenjinWordVariants,
   kikuyuNumberAudio,
   kikuyuNumbersReadThroughAudio,
-  kikuyuAlphabetAudio,
-  kikuyuVowelRowAudio,
-  kikuyuSyllableSetAudio,
   pauseOtherAudioPlayers,
   trackAudioPlayer,
   untrackAudioPlayer,
-  prefetchAudio,
 } from '../lib/audio';
 import { useMergedAudio } from '../lib/mergedAudio';
 import { applyCircumflex } from '../lib/kikuyuText';
@@ -60,7 +56,6 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
   const [practice, setPractice] = useState({ attempted: 0, correct: 0 });
   const [sentenceExercises, setSentenceExercises] = useState<SentenceExercise[]>([]);
   const [bestScores, setBestScores] = useState<Record<string, number>>({});
-  const [audioReady, setAudioReady] = useState(false);
 
   const fullConvUrls = (() => {
     if (languageId !== 'kalenjin' || !selectedLesson || selectedLesson.id === 'lesson-1') return [];
@@ -125,65 +120,12 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
       setCardIndex(0);
       setSectionStep(0);
       setPractice({ attempted: 0, correct: 0 });
-      setAudioReady(false);
       setViewMode('detail');
-      // Open the lesson as soon as its audio is cached, but never trap the
-      // learner on the loading screen — a missing file or slow connection
-      // releases after 4 seconds and playback falls back to its usual
-      // "Audio not added yet" handling.
-      Promise.race([
-        prefetchLessonAudio(lesson),
-        new Promise<void>((resolve) => setTimeout(resolve, 4000)),
-      ]).then(() => setAudioReady(true));
     }
   };
 
   const recordPracticeResult = (correct: boolean) => {
     setPractice((p) => ({ attempted: p.attempted + 1, correct: p.correct + (correct ? 1 : 0) }));
-  };
-
-  // Warm the browser cache with every audio file the lesson can play, so
-  // nothing has to download when the learner taps Listen.
-  const prefetchLessonAudio = (lesson: LessonWithContent): Promise<void> => {
-    const lessonNumber = (() => {
-      const m = lesson.id.match(/\d+/);
-      return m ? parseInt(m[0], 10) : 0;
-    })();
-    const urls: string[] = [];
-
-    const conversationTurns = lesson.content.filter((c) => c.section === 'conversation');
-    conversationTurns.forEach((_, i) => {
-      urls.push(
-        languageId === 'kalenjin' && lesson.id !== 'lesson-1'
-          ? kalenjinLessonConversationAudio(lessonNumber, i + 1)
-          : kalenjinConversationAudio(i + 1)
-      );
-    });
-    if (languageId === 'kalenjin' && conversationTurns.length > 0) {
-      urls.push(
-        lesson.id === 'lesson-1'
-          ? kalenjinConversationAudio(conversationTurns.length + 1)
-          : kalenjinLessonConversationAudio(lessonNumber, conversationTurns.length + 1)
-      );
-    }
-
-    for (const row of lesson.content) {
-      if (languageId === 'kikuyu' && row.section === 'alphabet') {
-        if (row.kind === 'letter') urls.push(kikuyuAlphabetAudio());
-        else if (row.kind === 'vowel') urls.push(kikuyuVowelRowAudio());
-        else if (row.kind === 'syllable') {
-          urls.push(kikuyuSyllableSetAudio(row.kikuyu.replace(/[aeiouîû]$/, '')));
-        }
-      } else if (languageId === 'kikuyu' && row.section === 'table') {
-        urls.push(kikuyuNumberAudio(applyCircumflex(row.kikuyu)));
-      } else if (languageId === 'kalenjin') {
-        for (const v of kalenjinWordVariants(getLanguageWord(row), { lessonNumber: lessonNumber || undefined })) {
-          urls.push(v.src);
-        }
-      }
-    }
-
-    return prefetchAudio(urls);
   };
 
   useEffect(() => {
@@ -202,13 +144,6 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
           const scores = await getUserBestScores(user.uid);
           setBestScores(scores);
         }
-
-        // While the learner browses the list, quietly download the first
-        // lesson's recordings so the likely next tap plays instantly. The rest
-        // stream on demand when opened — grabbing everything at once would
-        // saturate the connection and slow the first lesson down.
-        const first = [...lessonsWithContent].sort((a, b) => a.orderIndex - b.orderIndex)[0];
-        if (first) void prefetchLessonAudio(first);
       } catch (error) {
         console.error('Error loading lessons:', error);
       } finally {
@@ -304,10 +239,6 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
       default: return card.kalenjin;
     }
   };
-
-  if (viewMode === 'detail' && selectedLesson && !audioReady) {
-    return <LoadingScreen label="Preparing audio" />;
-  }
 
   if (viewMode === 'detail' && selectedLesson) {
     const hasSections = selectedLesson.content.some((c) => c.section);
