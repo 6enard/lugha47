@@ -45,13 +45,14 @@
 - Speaking score is self-checked ("Did you match the original?" Yes / Not yet) — deliberately avoids speech recognition.
 - Practice scoring wired via lesson screen into Quiz component; tally resets when opening a different lesson.
 - Auth gate must not block the app: a timeout opens the app as guest if the auth check doesn't answer in a few seconds; sign-in works normally when reachable.
-- **Backend migration complete: Firebase fully removed; Supabase is now the sole backend** (auth + data). Sign-up/log-in use Supabase email/password auth. Tables: quiz results (pre-existing), lesson completion, and per-user language choice. RLS fixed so each signed-in user reads/writes only their own rows; anonymous privileges revoked on the new tables.
-- The provisioned/wired Supabase project is `nrtdhxqnqnfmobvrqwlv...`, not the `ivrulbhjczeyeiouwwxe...` URL the user pasted (different project) — kept the wired project since its keys are available; flagged to user.
-- Supabase accounts are fresh — users from the Firebase era must re-sign-up.
+- **Supabase is the sole backend** (auth + data); Firebase fully removed. Sign-up/log-in use Supabase email/password auth. Tables: quiz results, lesson completion, and per-user language choice. RLS: each signed-in user reads/writes only their own rows; anonymous privileges revoked.
+- **Now pointed at the user's own Supabase project** (`ivrulbhjczeyeiouwwxe...`) per their explicit request — this resolves the earlier mismatch with the auto-provisioned `nrtdhxqn...` project. User's publishable key is wired in; the pasted secret key was deliberately kept out of the app (browser-exposed; nothing needs it) and user advised to rotate it since it was shared in chat.
+- Schema doesn't exist on the user's project and can't be created from this environment — a ready-to-run setup script `supabase_setup_your_project.sql` was saved in the project folder for the user to run in their Supabase SQL Editor.
+- Users must (re-)sign-up on the new project; no data migration from the old project.
 
 ## Open questions & assumptions
 
-- User pasted a different Supabase project URL than the wired one — confirm which project they actually want; switching would need that project's URL and anon key.
+- **Pending: user must run `supabase_setup_your_project.sql` in their Supabase SQL Editor.** Until then, sign-up/sign-in works but saving scores fails. Verify end-to-end connection once they confirm it ran.
 - Whether audio/scoring/star ratings will extend to all Kikuyu lessons and remaining Kalenjin lessons.
 - Whether practice summaries should be persisted across sessions (best scores already persist online).
 - Whether future lessons follow the same sections pattern or revert to flashcards.
