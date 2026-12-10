@@ -101,10 +101,6 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
     };
   }, [currentTurnAudio, autoPlay]);
 
-  if (loading) {
-    return <LoadingScreen label="Loading lessons" />;
-  }
-
   const getLanguageName = (lang: string) => {
     const names: Record<string, string> = {
       kalenjin: 'Kalenjin', kikuyu: 'Kikuyu', luo: 'Luo',
@@ -158,6 +154,12 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
       .then(setBestScores)
       .catch(() => undefined);
   }, [user, languageId]);
+
+  // The spinner check must come after every hook: bailing out earlier would
+  // skip the effects above and leave the screen loading forever.
+  if (loading) {
+    return <LoadingScreen label="Loading lessons" />;
+  }
 
   const handleStartSentences = () => {
     if (!selectedLesson) return;
