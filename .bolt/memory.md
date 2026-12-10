@@ -35,7 +35,7 @@
 - Data model supports `conversation` sections, `table` sections, flashcards, quizzes; quizzes generated from lesson tables/conversation.
 - Audio files stored as `.m4a` under `public/audio/`. Kalenjin: `kalenjin conversation N.m4a`; word audio uses lowercase phrase filename. Kikuyu numbers audio in a `numbers` folder; compound numbers use underscores in filenames. A `zero_to_ten.m4a` read-through wired atop the 0–10 page.
 - **Exclusive audio playback (app-wide):** starting any clip instantly stops any currently playing clip, so recordings never overlap; normal playback resumes on natural completion. Implemented via a shared helper wired into all playback sites.
-- **Audio preloading strategy (per user request — slow lesson audio loads discouraged users):** all lessons' audio is prefetched in the background as soon as the lesson list shows; `prefetchLessonAudio` returns its promise; entering a lesson awaits its audio behind a "Preparing audio" gate. Failed downloads are retried on the next attempt rather than silently skipped.
+- **Audio loading strategy — revised sweet spot (user complained all-lesson prefetch was too slow):** background prefetch narrowed to only the first lesson while the lesson list shows; entering any other lesson awaits only that lesson's audio behind the "Preparing audio" gate. Wait is capped at 4 seconds so slow connections always open the lesson — remaining clips stream on tap; lessons stay cached in the browser after first load. Fixed a startup bug (helper used before definition) and a crash that blocked lesson loading.
 - Microphone recording requires HTTPS or localhost.
 - User manually adds audio files; code gracefully handles missing files. Some compound numbers (e.g. 21–29) still lack recordings.
 - "Dynamic sounds": conversation lines auto-play as revealed, with Sound on/off toggle; autoplay only after user interaction.
@@ -51,4 +51,4 @@
 - Whether the matching exercise appears beyond its current lesson(s).
 - Whether the app will support more languages beyond Kalenjin and Kikuyu (structure is language-agnostic).
 - User has not added recordings for some compound Kikuyu numbers yet; may add later.
-- Background prefetch of all lessons may need revisiting if the audio library grows large (bandwidth/storage cost).
+- Whether the 4-second gate cap and first-lesson-only prefetch strike the right balance as content grows; may need tuning if users still report slow loads on other lessons.

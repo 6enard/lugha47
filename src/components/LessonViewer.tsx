@@ -106,37 +106,6 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
     };
   }, [currentTurnAudio, autoPlay]);
 
-  useEffect(() => {
-    const loadLessons = async () => {
-      try {
-        const lessonsData = await getLessons(languageId);
-        const lessonsWithContent = await Promise.all(
-          lessonsData.map(async (lesson) => {
-            const content = await getLessonContent(lesson.id);
-            return { ...lesson, content };
-          })
-        );
-        setLessons(lessonsWithContent);
-
-        if (user) {
-          const scores = await getUserBestScores(user.uid);
-          setBestScores(scores);
-        }
-
-        // While the learner browses the list, quietly download every lesson's
-        // recordings so opening any lesson plays instantly.
-        for (const lesson of lessonsWithContent) {
-          void prefetchLessonAudio(lesson);
-        }
-      } catch (error) {
-        console.error('Error loading lessons:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    loadLessons();
-  }, [user, languageId]);
-
   if (loading) {
     return <LoadingScreen label="Loading lessons" />;
   }
@@ -158,7 +127,14 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
       setPractice({ attempted: 0, correct: 0 });
       setAudioReady(false);
       setViewMode('detail');
-      prefetchLessonAudio(lesson).then(() => setAudioReady(true));
+      // Open the lesson as soon as its audio is cached, but never trap the
+      // learner on the loading screen — a missing file or slow connection
+      // releases after 4 seconds and playback falls back to its usual
+      // "Audio not added yet" handling.
+      Promise.race([
+        prefetchLessonAudio(lesson),
+        new Promise<void>((resolve) => setTimeout(resolve, 4000)),
+      ]).then(() => setAudioReady(true));
     }
   };
 
@@ -207,8 +183,40 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
       }
     }
 
-    prefetchAudio(urls);
+    return prefetchAudio(urls);
   };
+
+  useEffect(() => {
+    const loadLessons = async () => {
+      try {
+        const lessonsData = await getLessons(languageId);
+        const lessonsWithContent = await Promise.all(
+          lessonsData.map(async (lesson) => {
+            const content = await getLessonContent(lesson.id);
+            return { ...lesson, content };
+          })
+        );
+        setLessons(lessonsWithContent);
+
+        if (user) {
+          const scores = await getUserBestScores(user.uid);
+          setBestScores(scores);
+        }
+
+        // While the learner browses the list, quietly download the first
+        // lesson's recordings so the likely next tap plays instantly. The rest
+        // stream on demand when opened — grabbing everything at once would
+        // saturate the connection and slow the first lesson down.
+        const first = [...lessonsWithContent].sort((a, b) => a.orderIndex - b.orderIndex)[0];
+        if (first) void prefetchLessonAudio(first);
+      } catch (error) {
+        console.error('Error loading lessons:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    loadLessons();
+  }, [user, languageId]);
 
   const handleStartSentences = () => {
     if (!selectedLesson) return;
