@@ -60,6 +60,7 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
   const [practice, setPractice] = useState({ attempted: 0, correct: 0 });
   const [sentenceExercises, setSentenceExercises] = useState<SentenceExercise[]>([]);
   const [bestScores, setBestScores] = useState<Record<string, number>>({});
+  const [audioReady, setAudioReady] = useState(false);
 
   const fullConvUrls = (() => {
     if (languageId !== 'kalenjin' || !selectedLesson || selectedLesson.id === 'lesson-1') return [];
@@ -121,6 +122,12 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
           const scores = await getUserBestScores(user.uid);
           setBestScores(scores);
         }
+
+        // While the learner browses the list, quietly download every lesson's
+        // recordings so opening any lesson plays instantly.
+        for (const lesson of lessonsWithContent) {
+          void prefetchLessonAudio(lesson);
+        }
       } catch (error) {
         console.error('Error loading lessons:', error);
       } finally {
@@ -148,9 +155,10 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
       setSelectedLesson(lesson);
       setCardIndex(0);
       setSectionStep(0);
-      setViewMode('detail');
       setPractice({ attempted: 0, correct: 0 });
-      prefetchLessonAudio(lesson);
+      setAudioReady(false);
+      setViewMode('detail');
+      prefetchLessonAudio(lesson).then(() => setAudioReady(true));
     }
   };
 
@@ -160,7 +168,7 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
 
   // Warm the browser cache with every audio file the lesson can play, so
   // nothing has to download when the learner taps Listen.
-  const prefetchLessonAudio = (lesson: LessonWithContent) => {
+  const prefetchLessonAudio = (lesson: LessonWithContent): Promise<void> => {
     const lessonNumber = (() => {
       const m = lesson.id.match(/\d+/);
       return m ? parseInt(m[0], 10) : 0;
@@ -288,6 +296,10 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
       default: return card.kalenjin;
     }
   };
+
+  if (viewMode === 'detail' && selectedLesson && !audioReady) {
+    return <LoadingScreen label="Preparing audio" />;
+  }
 
   if (viewMode === 'detail' && selectedLesson) {
     const hasSections = selectedLesson.content.some((c) => c.section);

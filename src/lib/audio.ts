@@ -73,16 +73,29 @@ export function pauseOtherAudioPlayers(self?: () => void): void {
 }
 
 // Starts downloading audio files into the browser cache so they play
-// instantly later. Uses fetch so parallel requests share connections; failures
-// are ignored because playback itself is the fallback.
-const prefetched = new Set<string>();
+// instantly later. Uses fetch so parallel requests share connections and the
+// browser's HTTP cache serves the later <audio> playback from disk. Resolves
+// when every file in the batch has landed; a repeated call for a file still
+// downloading waits on the original download instead of starting a second one.
+// Failures are dropped from the cache so a later call can retry them.
+const prefetchJobs = new Map<string, Promise<unknown>>();
 
-export function prefetchAudio(urls: string[]): void {
-  for (const url of urls) {
-    if (!url || prefetched.has(url)) continue;
-    prefetched.add(url);
-    fetch(url).catch(() => undefined);
-  }
+export function prefetchAudio(urls: string[]): Promise<void> {
+  const jobs = urls
+    .filter(Boolean)
+    .map((url) => {
+      let job = prefetchJobs.get(url);
+      if (!job) {
+        job = fetch(url)
+          .then((res) => {
+            if (!res.ok) prefetchJobs.delete(url);
+          })
+          .catch(() => prefetchJobs.delete(url));
+        prefetchJobs.set(url, job);
+      }
+      return job;
+    });
+  return Promise.all(jobs).then(() => undefined);
 }
 
 // Checks whether an audio file exists by trying to load its metadata.

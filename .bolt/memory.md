@@ -26,6 +26,7 @@
 - Deterministic cartoon avatars derived from speaker names, consistent across views.
 - Results screen: staggered pop-in stars, then side-by-side summary cards (speaking card only if at least one line practiced).
 - Kikuyu Numbers lesson uses grouped pages (0–10, 11–19, 20s, hundreds and beyond) with a 15-question quiz.
+- Audio preload gate: entering a lesson shows a brief "Preparing audio" screen until that lesson's recordings are ready, so playback is instant on first tap.
 
 ## Decisions, constraints & rationale
 
@@ -33,7 +34,8 @@
 - Lesson data lives in a seed service with a version number; version bumped when lesson content changes.
 - Data model supports `conversation` sections, `table` sections, flashcards, quizzes; quizzes generated from lesson tables/conversation.
 - Audio files stored as `.m4a` under `public/audio/`. Kalenjin: `kalenjin conversation N.m4a`; word audio uses lowercase phrase filename. Kikuyu numbers audio in a `numbers` folder; compound numbers use underscores in filenames. A `zero_to_ten.m4a` read-through wired atop the 0–10 page.
-- **Exclusive audio playback (app-wide):** starting any clip — lesson table row, conversation line, practice panel, quiz question, or auto-play — instantly stops any currently playing clip, so recordings never overlap. Implemented via a shared helper wired into all playback sites; normal playback resumes on natural completion.
+- **Exclusive audio playback (app-wide):** starting any clip instantly stops any currently playing clip, so recordings never overlap; normal playback resumes on natural completion. Implemented via a shared helper wired into all playback sites.
+- **Audio preloading strategy (per user request — slow lesson audio loads discouraged users):** all lessons' audio is prefetched in the background as soon as the lesson list shows; `prefetchLessonAudio` returns its promise; entering a lesson awaits its audio behind a "Preparing audio" gate. Failed downloads are retried on the next attempt rather than silently skipped.
 - Microphone recording requires HTTPS or localhost.
 - User manually adds audio files; code gracefully handles missing files. Some compound numbers (e.g. 21–29) still lack recordings.
 - "Dynamic sounds": conversation lines auto-play as revealed, with Sound on/off toggle; autoplay only after user interaction.
@@ -49,3 +51,4 @@
 - Whether the matching exercise appears beyond its current lesson(s).
 - Whether the app will support more languages beyond Kalenjin and Kikuyu (structure is language-agnostic).
 - User has not added recordings for some compound Kikuyu numbers yet; may add later.
+- Background prefetch of all lessons may need revisiting if the audio library grows large (bandwidth/storage cost).
