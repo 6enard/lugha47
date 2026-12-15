@@ -129,7 +129,6 @@ const audioSamples: QuizSample[] = [
   // Listen-and-match: play a group recording, pick the syllable set it reads.
   // Distractors are same-vowel syllables from other consonants.
   ...(['b', 'c', 'k', 'mb', "ng'a", 'ng', 'th', 'mw'] as const).map((consonant) => {
-    const label = consonant.endsWith("'") ? `${consonant}a` : consonant;
     const distractorConsonants = consonants.filter((c) => c !== consonant).slice(0, 8);
     return {
       prompt: 'Listen and match',

@@ -444,7 +444,7 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
               </p>
 
               <div className="card p-5 md:p-6 space-y-3">
-                {conversationTurns.map((turn, idx) => {
+                {conversationTurns.map((turn) => {
                   const turnIsLeft = (turn.orderIndex % 2) === 1;
                   return (
                     <div key={turn.id} className={`flex gap-3 ${turnIsLeft ? 'justify-start' : 'justify-end'}`}>
@@ -527,7 +527,7 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
                                 variants={kalenjinWordVariants(getLanguageWord(row), wordAudioOpts)}
                                 onPracticeResult={recordPracticeResult}
                               />
-                            ) : languageId === 'kikuyu' ? (
+                            ) : languageId === 'kikuyu' && selectedLesson.id === 'kikuyu-numbers' ? (
                               <PronunciationStudio
                                 variant="compact"
                                 variants={getLanguageWord(row)
@@ -537,6 +537,8 @@ export function LessonViewer({ languageId, onBack }: LessonViewerProps) {
                                   .map((v) => ({ label: v, src: kikuyuNumberAudio(v) }))}
                                 onPracticeResult={recordPracticeResult}
                               />
+                            ) : languageId === 'kikuyu' ? (
+                              <span className="text-xs text-ink-400">Audio not added yet</span>
                             ) : (
                               <span className="text-xs text-ink-300">—</span>
                             )}

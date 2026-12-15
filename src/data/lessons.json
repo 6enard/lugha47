@@ -48,7 +48,8 @@
       "id": "lesson-1",
       "title": "Basic Greetings",
       "description": "Learn common greetings and introductions",
-      "orderIndex": 1
+      "orderIndex": 1,
+      "languageId": "kalenjin"
     },
     {
       "id": "lesson-2",

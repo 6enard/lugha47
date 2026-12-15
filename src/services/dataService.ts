@@ -10,12 +10,32 @@ import {
   kikuyuNumbersContent,
   kikuyuNumbersQuiz,
 } from '../data/kikuyuNumbers';
+import {
+  kikuyuGreetingsLesson,
+  kikuyuGreetingsContent,
+  kikuyuGreetingsQuiz,
+} from '../data/kikuyuGreetings';
 
 const sharedLessons = (staticData.lessons as Lesson[]).sort((a, b) => a.orderIndex - b.orderIndex);
 
-const allLessons = [...sharedLessons, kikuyuAlphabetLesson, kikuyuNumbersLesson].sort((a, b) => a.orderIndex - b.orderIndex);
-const allContent = [...(staticData.lessonContent as LessonContent[]), ...kikuyuAlphabetContent, ...kikuyuNumbersContent] as LessonContent[];
-const allQuiz = [...((staticData.quizQuestions || []) as QuizQuestion[]), ...kikuyuAlphabetQuiz, ...kikuyuNumbersQuiz] as QuizQuestion[];
+const allLessons = [
+  ...sharedLessons,
+  kikuyuAlphabetLesson,
+  kikuyuNumbersLesson,
+  kikuyuGreetingsLesson,
+].sort((a, b) => a.orderIndex - b.orderIndex);
+const allContent = [
+  ...(staticData.lessonContent as LessonContent[]),
+  ...kikuyuAlphabetContent,
+  ...kikuyuNumbersContent,
+  ...kikuyuGreetingsContent,
+] as LessonContent[];
+const allQuiz = [
+  ...((staticData.quizQuestions || []) as QuizQuestion[]),
+  ...kikuyuAlphabetQuiz,
+  ...kikuyuNumbersQuiz,
+  ...kikuyuGreetingsQuiz,
+] as QuizQuestion[];
 
 export interface Language {
   id: string;
