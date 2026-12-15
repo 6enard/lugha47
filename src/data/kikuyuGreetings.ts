@@ -1,7 +1,7 @@
 export interface KikuyuGreetingRow {
   id: string;
   lessonId: string;
-  section: 'table';
+  section?: 'table';
   kikuyu: string;
   english: string;
   orderIndex: number;
@@ -91,7 +91,6 @@ export const kikuyuGreetingsContent: KikuyuGreetingRow[] = greetingPairs.map(
   ([kikuyu, english], index) => ({
     id: `content-kikuyu-greeting-${index + 1}`,
     lessonId: LESSON_ID,
-    section: 'table',
     kikuyu,
     english,
     orderIndex: index + 1,
