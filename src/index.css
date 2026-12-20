@@ -6,27 +6,28 @@
   html {
     font-family: 'Figtree', system-ui, sans-serif;
   }
+
   body {
-    background-color: #f3f5f2;
-    color: #1a2417;
+    background-color: #FFFFFF;
+    color: #0B0B0B;
   }
+
   h1, h2, h3, h4, h5, h6 {
     font-family: 'Bricolage Grotesque', system-ui, sans-serif;
   }
 }
 
 @layer components {
-  /* Chunky Duolingo-style buttons */
   .btn {
     @apply font-bold rounded-2xl transition-all duration-150 select-none
            border-b-4 active:border-b-0 active:translate-y-1
-           focus:outline-none focus-visible:ring-4 focus-visible:ring-forest-300;
+           focus:outline-none focus-visible:ring-4 focus-visible:ring-sun-300;
   }
 
   .btn-primary {
-    @apply bg-forest-600 text-white border-forest-800
-           hover:bg-forest-700
-           active:bg-forest-800;
+    @apply bg-sun-500 text-ink-900 border-ink-900
+           hover:bg-sun-400
+           active:bg-sun-600;
   }
 
   .btn-secondary {
@@ -43,7 +44,7 @@
   }
 
   .btn-sun {
-    @apply bg-sun-400 text-ink-900 border-sun-600
+    @apply bg-sun-400 text-ink-900 border-ink-900
            hover:bg-sun-500
            focus-visible:ring-sun-300;
   }
@@ -52,13 +53,13 @@
     @apply opacity-50 cursor-not-allowed border-b-2 active:border-b-2 active:translate-y-0;
   }
 
-  /* Shared card */
   .card {
     @apply bg-white rounded-2xl shadow-card border border-gray-200/60
            transition-all duration-200;
   }
+
   .card-hover {
-    @apply hover:shadow-card-hover hover:border-forest-300;
+    @apply hover:shadow-card-hover hover:border-sun-300;
   }
 }
 
@@ -66,14 +67,13 @@
   .text-balance {
     text-wrap: balance;
   }
-  /* Distinct look for ethnic-language text vs English */
+
   .lang-font {
     font-family: 'Merriweather', Georgia, serif;
-    color: #245c28; /* forest-700 */
+    color: #0B0B0B;
   }
 }
 
-/* Screen enter animation */
 @keyframes screenEnter {
   from {
     opacity: 0;
@@ -89,7 +89,6 @@
   animation: screenEnter 0.25s ease-out;
 }
 
-/* Slide in for chat bubbles */
 @keyframes slideIn {
   from {
     opacity: 0;
@@ -101,17 +100,15 @@
   }
 }
 
-/* Match game: selected card pop */
 @keyframes matchPop {
   0% {
-    box-shadow: 0 0 0 0 rgba(74, 160, 74, 0.5);
+    box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.5);
   }
   100% {
-    box-shadow: 0 0 0 12px rgba(74, 160, 74, 0);
+    box-shadow: 0 0 0 12px rgba(251, 191, 36, 0);
   }
 }
 
-/* Match game: wrong-pair shake */
 @keyframes confettiFall {
   0% {
     opacity: 1;
@@ -156,7 +153,6 @@
   animation: shake 0.35s ease-in-out;
 }
 
-/* Language scroller */
 .lang-marquee {
   width: 100%;
   overflow-x: auto;
@@ -180,7 +176,6 @@
   width: max-content;
 }
 
-/* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

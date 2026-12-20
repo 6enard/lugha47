@@ -9,9 +9,9 @@ export function LoadingScreen({ label = 'Loading' }: { label?: string }) {
       <div className="relative w-20 h-20 mb-6">
         <div className="absolute inset-0 rounded-full border-4 border-forest-100 border-t-forest-600 animate-spin" />
         <img
-          src="/lughalogo.png"
+          src="/logo2.0.jpeg"
           alt=""
-          className="absolute inset-0 m-auto w-9 h-9 object-contain"
+          className="absolute inset-0 m-auto w-12 h-12 object-contain"
         />
       </div>
       <div className="flex items-center gap-3">

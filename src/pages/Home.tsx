@@ -150,11 +150,10 @@ export function Home() {
               className="flex items-center gap-2.5 hover:opacity-80 transition-opacity"
             >
               <img
-                src="/lughalogo.png"
+                src="/logo2.0.jpeg"
                 alt="LUGHA47"
-                className="w-8 h-8 object-contain"
+                className="w-12 h-12 object-contain"
               />
-              <span className="text-lg font-bold text-forest-700 font-heading tracking-tight">LUGHA47</span>
             </button>
             <div className="flex items-center gap-3">
               {user ? (
@@ -445,7 +444,7 @@ export function Home() {
 
                 <button
                   onClick={() => handleCategoryClick('culture')}
-                  className="card card-hover p-7 text-left group border-amber-200"
+                  className="card card-hover p-7 text-left group border-sun-200"
                 >
                   <div className="w-14 h-14 bg-sun-400 rounded-2xl flex items-center justify-center mb-4 group-hover:scale-105 transition-transform">
                     <Globe className="w-7 h-7 text-ink-900" />
@@ -591,8 +590,7 @@ export function Home() {
             <footer className="py-12 border-t border-gray-200/60">
               <div className="flex flex-col md:flex-row justify-between items-center gap-6">
                 <div className="flex items-center gap-2.5">
-                  <img src="/lughalogo.png" alt="LUGHA47" className="w-7 h-7 object-contain" />
-                  <span className="text-base font-bold text-forest-700 font-heading">LUGHA47</span>
+                  <img src="/logo2.0.jpeg" alt="LUGHA47" className="w-10 h-10 object-contain" />
                 </div>
                 <div className="flex flex-wrap gap-x-6 gap-y-2 justify-center text-sm text-ink-400 font-medium">
                   <button onClick={() => handleCategoryClick('lessons')} className="hover:text-forest-700 transition-colors">Lessons</button>

@@ -28,13 +28,13 @@ const iconMap: Record<string, typeof MessageCircle> = {
 };
 
 const categoryColors = [
-  'from-amber-400 to-orange-500',
-  'from-forest-400 to-forest-600',
-  'from-rose-400 to-pink-500',
-  'from-lake-400 to-lake-600',
+  'from-forest-600 to-forest-800',
   'from-sun-400 to-sun-600',
-  'from-teal-400 to-cyan-500',
-  'from-indigo-400 to-blue-600',
+  'from-lake-500 to-lake-800',
+  'from-forest-400 to-forest-700',
+  'from-sun-500 to-forest-700',
+  'from-lake-400 to-forest-800',
+  'from-forest-500 to-lake-800',
 ];
 
 interface CulturalLessonsProps {

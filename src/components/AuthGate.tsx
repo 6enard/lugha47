@@ -71,7 +71,7 @@ export function AuthGate() {
           </button>
 
           <div className="text-center mb-6">
-            <img src="/lughalogo.png" alt="LUGHA47" className="w-12 h-12 object-contain mx-auto mb-3" />
+            <img src="/logo2.0.jpeg" alt="LUGHA47" className="w-12 h-12 object-contain mx-auto mb-3" />
             <h2 className="text-2xl font-bold text-ink-900">
               {mode === 'login' ? 'Welcome back' : 'Create your account'}
             </h2>

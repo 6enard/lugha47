@@ -36,7 +36,7 @@ export function Login() {
       <div className="max-w-md w-full">
         <div className="text-center mb-8">
           <button onClick={() => navigate('/')} className="inline-block">
-            <img src="/lughalogo.png" alt="LUGHA47" className="w-14 h-14 object-contain mx-auto mb-3" />
+            <img src="/logo2.0.jpeg" alt="LUGHA47" className="w-14 h-14 object-contain mx-auto mb-3" />
           </button>
           <h1 className="text-3xl font-bold text-forest-700 font-heading mb-1">LUGHA47</h1>
           <p className="text-ink-400 text-sm">Welcome back! Continue learning</p>
