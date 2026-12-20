@@ -9,6 +9,14 @@
 
   body {
     background-color: #FFFFFF;
+    background-image:
+      linear-gradient(30deg, rgba(251, 191, 36, 0.055) 12%, transparent 12.5%, transparent 87%, rgba(251, 191, 36, 0.055) 87.5%, rgba(251, 191, 36, 0.055)),
+      linear-gradient(150deg, rgba(251, 191, 36, 0.055) 12%, transparent 12.5%, transparent 87%, rgba(251, 191, 36, 0.055) 87.5%, rgba(251, 191, 36, 0.055)),
+      linear-gradient(30deg, rgba(251, 191, 36, 0.055) 12%, transparent 12.5%, transparent 87%, rgba(251, 191, 36, 0.055) 87.5%, rgba(251, 191, 36, 0.055)),
+      linear-gradient(150deg, rgba(251, 191, 36, 0.055) 12%, transparent 12.5%, transparent 87%, rgba(251, 191, 36, 0.055) 87.5%, rgba(251, 191, 36, 0.055)),
+      linear-gradient(60deg, rgba(251, 191, 36, 0.055) 25%, transparent 25.5%, transparent 75%, rgba(251, 191, 36, 0.055) 75%);
+    background-position: 0 0, 0 0, 32px 56px, 32px 56px, 0 0;
+    background-size: 64px 112px;
     color: #0B0B0B;
   }
 
